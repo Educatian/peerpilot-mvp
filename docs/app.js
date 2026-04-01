@@ -87,8 +87,39 @@ const defaultReview = {
   recommendation: "major revision"
 };
 
+const ADMIN_MANUSCRIPTS_STORAGE_KEY = "peerpilot-admin-manuscripts-v1";
+const ADMIN_MANUSCRIPT_LIMIT_BYTES = 2_500_000;
+
+function loadAdminManuscripts() {
+  try {
+    const raw = window.localStorage.getItem(ADMIN_MANUSCRIPTS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    return [];
+  }
+}
+
+function persistAdminManuscripts() {
+  try {
+    window.localStorage.setItem(
+      ADMIN_MANUSCRIPTS_STORAGE_KEY,
+      JSON.stringify(state.adminManuscripts)
+    );
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+
 const state = {
   currentTopicId: "topic-ai-feedback",
+  reviewerSelection: {
+    type: "topic",
+    id: "topic-ai-feedback"
+  },
+  adminManuscripts: loadAdminManuscripts(),
+  unlockedAdminIds: [],
   currentPdfUrl: "",
   uploadedPdfReview: null,
   uploadReviewStatus: {
@@ -108,6 +139,7 @@ const state = {
   review: { ...defaultReview },
   score: 84,
   scoreBand: "High proficiency",
+  feedbackMetrics: competencySeed.map((item) => ({ ...item })),
   strengths: [
     "Your tone stays professional and avoids hostile reviewer language.",
     "You separate major concerns from presentation issues clearly."
@@ -136,11 +168,76 @@ const resetUploadedReviewButton = document.getElementById("reset-uploaded-review
 const authorForm = document.getElementById("author-form");
 const feedbackToAuthorButton = document.getElementById("feedback-to-author");
 const authorToReviewButton = document.getElementById("author-to-review");
+const reviewerPasscodeForm = document.getElementById("reviewer-passcode-form");
+const reviewerPasscodeInput = document.getElementById("reviewer-passcode-input");
+const reviewerUseTopicButton = document.getElementById("reviewer-use-topic");
+const adminManuscriptForm = document.getElementById("admin-manuscript-form");
 const runtimeMode = window.PEERPILOT_RUNTIME_MODE || "live";
 const isStaticDemo = runtimeMode === "demo";
+const topnavButtons = Array.from(document.querySelectorAll(".topnav [data-view-target]"));
+const validViewNames = new Set(views.map((view) => view.dataset.view).filter(Boolean));
+
+function resolveViewName(viewName) {
+  return validViewNames.has(viewName) ? viewName : "landing";
+}
 
 function getCurrentTopic() {
   return topicLibrary.find((topic) => topic.id === state.currentTopicId) ?? topicLibrary[0];
+}
+
+function getSelectedAdminManuscript() {
+  if (state.reviewerSelection.type !== "admin") return null;
+  return state.adminManuscripts.find((item) => item.id === state.reviewerSelection.id) ?? null;
+}
+
+function isAdminManuscriptUnlocked(manuscriptId) {
+  return state.unlockedAdminIds.includes(manuscriptId);
+}
+
+function buildAdminBenchmark(manuscript) {
+  return {
+    summary: `This instructor-uploaded manuscript addresses a plausible ${manuscript.field.toLowerCase()} problem, but the review should test whether the design, reporting, and evidence trail are strong enough for editorial confidence.`,
+    major: `A strong review should challenge whether ${manuscript.title.toLowerCase()} is supported by clearly reported methods, evidence aligned to the core claim, and APA-consistent scholarly reporting.`
+  };
+}
+
+function getCurrentReviewerContext() {
+  const selectedAdmin = getSelectedAdminManuscript();
+  if (selectedAdmin) {
+    const isUnlocked = isAdminManuscriptUnlocked(selectedAdmin.id);
+    return {
+      type: "admin",
+      title: selectedAdmin.title,
+      field: selectedAdmin.field,
+      abstract: isUnlocked
+        ? selectedAdmin.note || `Instructor-uploaded manuscript for ${selectedAdmin.field.toLowerCase()} review practice.`
+        : "This manuscript is locked. Enter the reviewer passcode to view the PDF and submit the review.",
+      pdfUrl: isUnlocked ? selectedAdmin.pdfDataUrl : "",
+      fileName: selectedAdmin.fileName,
+      isLocked: !isUnlocked,
+      benchmark: buildAdminBenchmark(selectedAdmin),
+      previewHtml: isUnlocked
+        ? `<p><strong>Instructor note.</strong> ${selectedAdmin.note || "Use the uploaded PDF as your primary evidence source and write a full review."}</p>`
+        : `<p><strong>Locked reviewer packet.</strong> The PDF and review form unlock after the correct passcode is entered.</p>`
+    };
+  }
+
+  const topic = getCurrentTopic();
+  const bundle = ensureTopicAssets(topic);
+  return {
+    type: "topic",
+    title: topic.title,
+    field: topic.field,
+    abstract: topic.abstract,
+    pdfUrl: bundle.pdfUrl,
+    fileName: `${slugify(topic.title) || "peerpilot-manuscript"}.pdf`,
+    isLocked: false,
+    benchmark: topic.benchmark,
+    previewHtml: bundle.apaSections
+      .filter((section) => section.heading !== "References")
+      .map((section) => `<p><strong>${section.heading}.</strong> ${section.paragraphs[0]}</p>`)
+      .join("")
+  };
 }
 
 function sanitizePdfText(value) {
@@ -482,18 +579,25 @@ function ensureTopicAssets(topic) {
 }
 
 function activateView(viewName) {
+  const nextView = resolveViewName(viewName);
+
   views.forEach((view) => {
-    view.classList.toggle("is-active", view.dataset.view === viewName);
+    view.classList.toggle("is-active", view.dataset.view === nextView);
   });
 
-  document.querySelectorAll(".topnav button").forEach((button) => {
-    button.classList.toggle("is-active", button.dataset.viewTarget === viewName);
+  topnavButtons.forEach((button) => {
+    button.classList.toggle("is-active", button.dataset.viewTarget === nextView);
   });
+
+  if (window.location.hash !== `#${nextView}`) {
+    window.history.pushState(null, "", `#${nextView}`);
+  }
 
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 function showToast(message) {
+  if (!toast) return;
   toast.textContent = message;
   toast.classList.add("is-visible");
   window.clearTimeout(showToast.timeoutId);
@@ -513,6 +617,7 @@ function renderUploadStatus() {
   const panel = document.getElementById("upload-status-panel");
   const sourcePill = document.getElementById("author-packet-source");
   const helpText = document.getElementById("upload-help-text");
+  if (!panel || !sourcePill || !helpText) return;
   const { phase, source, title, detail } = state.uploadReviewStatus;
 
   panel.classList.remove("is-loading", "is-success", "is-error");
@@ -575,8 +680,35 @@ function formatUploadErrorMessage(message) {
   };
 }
 
+function setReviewFormDisabled(isDisabled) {
+  if (!form) return;
+  const lockNote = document.getElementById("review-lock-note");
+  const reviewFormButtons = Array.from(form.querySelectorAll("button"));
+  const reviewFormFields = Array.from(form.querySelectorAll("textarea, input, select"));
+
+  form.classList.toggle("is-disabled", isDisabled);
+  reviewFormButtons.forEach((button) => {
+    button.disabled = isDisabled;
+  });
+  reviewFormFields.forEach((field) => {
+    field.disabled = isDisabled;
+  });
+
+  if (lockNote) {
+    lockNote.innerHTML = isDisabled
+      ? `
+        <div class="tip-card review-lock-card">
+          <strong>Passcode required</strong>
+          <p>Unlock the instructor-uploaded manuscript before the review form becomes available.</p>
+        </div>
+      `
+      : "";
+  }
+}
+
 function renderPipeline() {
   const container = document.getElementById("pipeline-grid");
+  if (!container) return;
   container.innerHTML = pipelineColumns
     .map(
       (item) => `
@@ -594,6 +726,7 @@ function renderPipeline() {
 
 function renderMetrics(targetId, rows) {
   const container = document.getElementById(targetId);
+  if (!container) return;
   container.innerHTML = rows
     .map(
       (item) => `
@@ -611,28 +744,40 @@ function renderMetrics(targetId, rows) {
 
 function renderManuscript() {
   const topic = getCurrentTopic();
-  const bundle = ensureTopicAssets(topic);
+  const comparisonTopic = topicLibrary.find((item) => item.id !== topic.id) ?? topic;
+  const reviewerContext = getCurrentReviewerContext();
+  const sourcePill = document.getElementById("reviewer-source-pill");
+  const sourceCopy = document.getElementById("reviewer-source-copy");
 
-  document.getElementById("manuscript-title").textContent = topic.title;
-  document.getElementById("review-page-title").textContent = topic.title;
+  document.getElementById("manuscript-title").textContent = reviewerContext.title;
+  document.getElementById("review-page-title").textContent = reviewerContext.title;
   document.getElementById("landing-topic-title").textContent = topic.title;
   document.getElementById("dashboard-topic-title").textContent = topic.title;
-  document.getElementById("completed-topic-title").textContent = topicLibrary[1].title;
+  document.getElementById("completed-topic-title").textContent = comparisonTopic.title;
   document.getElementById("dashboard-topic-field").textContent = topic.field;
   document.getElementById("dashboard-topic-summary").textContent =
     `Next step: review this ${topic.field.toLowerCase()} manuscript and decide whether the evidence is strong enough for revision or acceptance.`;
-  document.getElementById("manuscript-abstract").textContent = topic.abstract;
-  pdfFrame.src = bundle.pdfUrl;
-  document.getElementById("manuscript-body").innerHTML = bundle.apaSections
-    .filter((section) => section.heading !== "References")
-    .map(
-      (section) => `
-        <p><strong>${section.heading}.</strong> ${section.paragraphs[0]}</p>
-      `
-    )
-    .join("");
+  document.getElementById("manuscript-abstract").textContent = reviewerContext.abstract;
+  pdfFrame.src = reviewerContext.pdfUrl;
+  document.getElementById("manuscript-body").innerHTML = reviewerContext.previewHtml;
   document.getElementById("generated-manuscript-title").textContent = `${topic.title} APA PDF`;
-  document.getElementById("generated-manuscript-summary").textContent = bundle.summary;
+  document.getElementById("generated-manuscript-summary").textContent = ensureTopicAssets(topic).summary;
+
+  if (sourcePill && sourceCopy) {
+    sourcePill.classList.remove("is-live", "is-error");
+    if (reviewerContext.type === "admin") {
+      sourcePill.textContent = reviewerContext.isLocked ? "Locked manuscript" : "Instructor manuscript";
+      sourceCopy.textContent = reviewerContext.isLocked
+        ? "Enter the passcode to unlock this instructor-uploaded manuscript for review."
+        : `Unlocked reviewer packet: ${reviewerContext.fileName}.`;
+      sourcePill.classList.add(reviewerContext.isLocked ? "is-error" : "is-live");
+    } else {
+      sourcePill.textContent = "Topic manuscript";
+      sourceCopy.textContent = "Review the active topic manuscript, or unlock an instructor-uploaded PDF with its passcode.";
+    }
+  }
+
+  setReviewFormDisabled(reviewerContext.isLocked);
 }
 
 function renderForm() {
@@ -651,7 +796,7 @@ function renderForm() {
 }
 
 function renderFeedback() {
-  const topic = getCurrentTopic();
+  const reviewerContext = getCurrentReviewerContext();
   document.getElementById("overall-score").textContent = state.score;
   document.getElementById("score-band").textContent = state.scoreBand;
   document.getElementById("editor-counsel-title").textContent =
@@ -662,8 +807,8 @@ function renderFeedback() {
         : "Start with clarity before intensity";
   document.getElementById("feedback-summary").textContent = state.review.summary;
   document.getElementById("feedback-major").textContent = state.review.major;
-  document.getElementById("benchmark-summary").textContent = topic.benchmark.summary;
-  document.getElementById("benchmark-major").textContent = topic.benchmark.major;
+  document.getElementById("benchmark-summary").textContent = reviewerContext.benchmark.summary;
+  document.getElementById("benchmark-major").textContent = reviewerContext.benchmark.major;
   document.getElementById("dashboard-average-score").textContent = state.score;
   document.getElementById("editor-counsel-copy").textContent = state.counsel;
 
@@ -671,7 +816,7 @@ function renderFeedback() {
   document.getElementById("missed-list").innerHTML = state.missed.map((item) => `<li>${item}</li>`).join("");
 
   renderMetrics("metric-list", competencySeed);
-  renderMetrics("feedback-metrics", competencySeed);
+  renderMetrics("feedback-metrics", state.feedbackMetrics);
   renderMetrics("weakness-list", weaknessRows);
 }
 
@@ -707,6 +852,7 @@ function renderAuthorMode() {
 
 function renderTopicLibrary() {
   const container = document.getElementById("topic-library");
+  if (!container) return;
   container.innerHTML = topicLibrary
     .map(
       (topic) => `
@@ -723,10 +869,131 @@ function renderTopicLibrary() {
   container.querySelectorAll("[data-topic-id]").forEach((button) => {
     button.addEventListener("click", () => {
       state.currentTopicId = button.dataset.topicId;
+      state.reviewerSelection = {
+        type: "topic",
+        id: button.dataset.topicId
+      };
       renderAllTopicBoundViews();
       showToast("Topic selected. Review workspace and feedback updated.");
     });
   });
+}
+
+function renderReviewerAccessLibrary() {
+  const reviewerContainer = document.getElementById("reviewer-access-list");
+  const adminContainer = document.getElementById("admin-reviewer-library");
+  const items = state.adminManuscripts;
+
+  const emptyMarkup = `
+    <article class="simulation-card access-empty-card">
+      <span class="pill pill-soft">No gated uploads</span>
+      <h4>Instructor packets will appear here</h4>
+      <p>Upload a PDF in Instructor Portal to make it available inside Reviewer Mode.</p>
+    </article>
+  `;
+
+  if (reviewerContainer) {
+    reviewerContainer.innerHTML = items.length
+      ? items
+          .map((item) => {
+            const isSelected = state.reviewerSelection.type === "admin" && state.reviewerSelection.id === item.id;
+            const isUnlocked = isAdminManuscriptUnlocked(item.id);
+            return `
+              <button class="simulation-card access-card ${isSelected ? "is-selected" : ""}" data-reviewer-manuscript-id="${item.id}">
+                <span class="pill ${isUnlocked ? "pill-green" : "pill-amber"}">${isUnlocked ? "Unlocked" : "Passcode required"}</span>
+                <h4>${item.title}</h4>
+                <p>${item.field} reviewer packet</p>
+                <small>${item.note || "Instructor-uploaded manuscript PDF"}</small>
+              </button>
+            `;
+          })
+          .join("")
+      : emptyMarkup;
+
+    reviewerContainer.querySelectorAll("[data-reviewer-manuscript-id]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const selectedPacket = items.find((item) => item.id === button.dataset.reviewerManuscriptId);
+        state.reviewerSelection = {
+          type: "admin",
+          id: button.dataset.reviewerManuscriptId
+        };
+        renderManuscript();
+        renderFeedback();
+        renderReviewerAccessLibrary();
+        showToast(
+          selectedPacket && isAdminManuscriptUnlocked(selectedPacket.id)
+            ? "Reviewer packet loaded."
+            : "Reviewer packet selected. Enter the passcode to unlock it."
+        );
+      });
+    });
+  }
+
+  if (adminContainer) {
+    adminContainer.innerHTML = items.length
+      ? items
+          .map(
+            (item) => `
+              <article class="simulation-card access-card admin-library-card">
+                <span class="pill pill-amber">Passcode</span>
+                <h4>${item.title}</h4>
+                <p>${item.field} reviewer packet</p>
+                <small>Code: ${item.passcode}</small>
+                <div class="form-actions">
+                  <button type="button" class="secondary-btn reviewer-btn" data-open-reviewer-id="${item.id}">Open in Reviewer Mode</button>
+                  <button type="button" class="text-btn danger-text-btn" data-remove-reviewer-id="${item.id}">Remove</button>
+                </div>
+              </article>
+            `
+          )
+          .join("")
+      : emptyMarkup;
+
+    adminContainer.querySelectorAll("[data-open-reviewer-id]").forEach((button) => {
+      button.addEventListener("click", () => {
+        state.reviewerSelection = {
+          type: "admin",
+          id: button.dataset.openReviewerId
+        };
+        activateView("review");
+        renderManuscript();
+        renderFeedback();
+        renderReviewerAccessLibrary();
+        showToast("Reviewer packet selected. Enter the passcode to unlock it.");
+      });
+    });
+
+    adminContainer.querySelectorAll("[data-remove-reviewer-id]").forEach((button) => {
+      button.addEventListener("click", () => {
+        const previousManuscripts = [...state.adminManuscripts];
+        const previousUnlockedIds = [...state.unlockedAdminIds];
+        state.adminManuscripts = state.adminManuscripts.filter(
+          (item) => item.id !== button.dataset.removeReviewerId
+        );
+        state.unlockedAdminIds = state.unlockedAdminIds.filter(
+          (id) => id !== button.dataset.removeReviewerId
+        );
+        if (
+          state.reviewerSelection.type === "admin" &&
+          state.reviewerSelection.id === button.dataset.removeReviewerId
+        ) {
+          state.reviewerSelection = {
+            type: "topic",
+            id: state.currentTopicId
+          };
+        }
+        if (!persistAdminManuscripts()) {
+          state.adminManuscripts = previousManuscripts;
+          state.unlockedAdminIds = previousUnlockedIds;
+          renderAllTopicBoundViews();
+          showToast("Could not update reviewer packet storage. Try again after removing a larger upload.");
+          return;
+        }
+        renderAllTopicBoundViews();
+        showToast("Reviewer packet removed.");
+      });
+    });
+  }
 }
 
 function renderAllTopicBoundViews() {
@@ -734,6 +1001,7 @@ function renderAllTopicBoundViews() {
   renderFeedback();
   renderAuthorMode();
   renderTopicLibrary();
+  renderReviewerAccessLibrary();
   renderSwarmTracks();
 }
 
@@ -856,6 +1124,7 @@ function computeFeedback(review) {
       ? "This is an effective review. Keep sharpening your evidence links so your editorial recommendation feels fully grounded in the manuscript."
       : "Your review shows good instincts, but the next gain will come from precision. Point to methods, figures, or data claims directly so your critique becomes editor-ready.";
 
+  state.feedbackMetrics = metrics;
   renderMetrics("metric-list", metrics);
   renderMetrics("feedback-metrics", metrics);
 }
@@ -934,6 +1203,15 @@ function readFileAsBase64(file) {
   });
 }
 
+function readFileAsDataUrl(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error("Failed to load the selected PDF."));
+    reader.readAsDataURL(file);
+  });
+}
+
 async function reviewPdfViaApi(file) {
   const base64Data = await readFileAsBase64(file);
   const response = await fetch("/api/review-pdf", {
@@ -953,11 +1231,14 @@ async function reviewPdfViaApi(file) {
 }
 
 function downloadCurrentTopicPdf() {
-  const topic = getCurrentTopic();
-  const bundle = ensureTopicAssets(topic);
+  const reviewerContext = getCurrentReviewerContext();
+  if (!reviewerContext.pdfUrl) {
+    showToast("Unlock the reviewer packet before downloading the PDF.");
+    return;
+  }
   const link = document.createElement("a");
-  link.href = bundle.pdfUrl;
-  link.download = `${slugify(topic.title) || "peerpilot-manuscript"}.pdf`;
+  link.href = reviewerContext.pdfUrl;
+  link.download = reviewerContext.fileName;
   document.body.appendChild(link);
   link.click();
   link.remove();
@@ -983,204 +1264,358 @@ recommendationButtons.forEach((button) => {
   });
 });
 
-document.getElementById("save-draft").addEventListener("click", () => {
-  state.review.summary = document.getElementById("summary").value.trim();
-  state.review.major = document.getElementById("major-comments").value.trim();
-  state.review.minor = document.getElementById("minor-comments").value.trim();
-  state.review.editor = document.getElementById("editor-comments").value.trim();
-  showToast("Draft saved. Your reviewer notes are ready to continue later.");
-});
-
-document.getElementById("save-author-draft").addEventListener("click", () => {
-  state.authorDraft.responseOne = document.getElementById("author-response-one").value.trim();
-  state.authorDraft.responseTwo = document.getElementById("author-response-two").value.trim();
-  state.authorDraft.coverLetter = document.getElementById("author-cover-letter").value.trim();
-  showToast("Author response draft saved.");
-});
-
-feedbackToAuthorButton.addEventListener("click", () => {
-  activateView("author");
-  showToast("Switched to Author Mode. Now practice responding to review comments.");
-});
-
-authorToReviewButton.addEventListener("click", () => {
-  activateView("review");
-  showToast("Back in Reviewer Mode. Re-read your review with the author perspective in mind.");
-});
-
-downloadPdfButton.addEventListener("click", () => {
-  downloadCurrentTopicPdf();
-});
-
-downloadAdminPdfButton.addEventListener("click", () => {
-  downloadCurrentTopicPdf();
-});
-
-resetUploadedReviewButton.addEventListener("click", () => {
-  state.uploadedPdfReview = null;
-  setUploadReviewStatus({
-    phase: "idle",
-    source: "sample",
-    title: "Sample packet active",
-    detail: "Sample packet restored."
+const saveDraftButton = document.getElementById("save-draft");
+if (saveDraftButton) {
+  saveDraftButton.addEventListener("click", () => {
+    state.review.summary = document.getElementById("summary").value.trim();
+    state.review.major = document.getElementById("major-comments").value.trim();
+    state.review.minor = document.getElementById("minor-comments").value.trim();
+    state.review.editor = document.getElementById("editor-comments").value.trim();
+    showToast("Draft saved. Your reviewer notes are ready to continue later.");
   });
-  renderUploadedReview();
-  renderAuthorMode();
-  showToast("Sample packet restored.");
-});
+}
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
+const saveAuthorDraftButton = document.getElementById("save-author-draft");
+if (saveAuthorDraftButton) {
+  saveAuthorDraftButton.addEventListener("click", () => {
+    state.authorDraft.responseOne = document.getElementById("author-response-one").value.trim();
+    state.authorDraft.responseTwo = document.getElementById("author-response-two").value.trim();
+    state.authorDraft.coverLetter = document.getElementById("author-cover-letter").value.trim();
+    showToast("Author response draft saved.");
+  });
+}
 
-  state.review.summary = document.getElementById("summary").value.trim();
-  state.review.major = document.getElementById("major-comments").value.trim();
-  state.review.minor = document.getElementById("minor-comments").value.trim();
-  state.review.editor = document.getElementById("editor-comments").value.trim();
-
-  if (!state.review.summary || !state.review.major) {
-    showToast("Please complete the summary and major comments before submission.");
-    return;
-  }
-
-  computeFeedback(state.review);
-  renderFeedback();
-  activateView("feedback");
-  showToast("Review submitted. Coaching report is ready, and you can continue into Author Mode next.");
-});
-
-authorForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  state.authorDraft.responseOne = document.getElementById("author-response-one").value.trim();
-  state.authorDraft.responseTwo = document.getElementById("author-response-two").value.trim();
-  state.authorDraft.coverLetter = document.getElementById("author-cover-letter").value.trim();
-
-  if (!state.authorDraft.responseOne || !state.authorDraft.responseTwo || !state.authorDraft.coverLetter) {
-    showToast("Complete all author response sections before submitting.");
-    return;
-  }
-
-  showToast("Revision response submitted. You can now return to Reviewer Mode and compare the two perspectives.");
-  activateView("dashboard");
-});
-
-topicForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  void (async () => {
-    const localTopic = buildTopicFromForm();
-    if (!localTopic) return;
-
-    let nextTopic = localTopic;
-    topicForm.querySelector("button[type='submit']").textContent = "Generating...";
-
-    if (isStaticDemo) {
-      topicForm.querySelector("button[type='submit']").textContent = "Generate Topic";
-      showToast("Static demo mode: local topic generated.");
-    } else {
-      try {
-        const manuscriptData = await generateTopicViaApi({
-          title: localTopic.title,
-          field: localTopic.field,
-          context: localTopic.context,
-          brief: localTopic.brief
-        });
-        nextTopic = normalizeApiTopic(localTopic, manuscriptData);
-        showToast("Live swarm manuscript generated from OpenAI.");
-      } catch (error) {
-        showToast(error instanceof Error ? `${error.message} Using local fallback manuscript.` : "Using local fallback manuscript.");
-      } finally {
-        topicForm.querySelector("button[type='submit']").textContent = "Generate Topic";
-      }
-    }
-
-    const existingIndex = topicLibrary.findIndex((topic) => topic.id === nextTopic.id);
-    if (existingIndex >= 0) {
-      if (topicLibrary[existingIndex].generatedBundle?.pdfUrl) {
-        URL.revokeObjectURL(topicLibrary[existingIndex].generatedBundle.pdfUrl);
-      }
-      topicLibrary[existingIndex] = nextTopic;
-    } else {
-      topicLibrary.unshift(nextTopic);
-    }
-
-    state.currentTopicId = nextTopic.id;
-    state.review = {
-      ...state.review,
-      summary: `This manuscript addresses ${nextTopic.title.toLowerCase()} in ${nextTopic.context}, but the study design needs clearer support before the claims can be accepted.`,
-      major: `The authors should clarify implementation fidelity, measurement validity, and whether the analytic model justifies the intervention claims made about ${nextTopic.title.toLowerCase()}.`,
-      minor: "The manuscript would also benefit from clearer table labels, contextual detail, and tighter discussion framing.",
-      editor: `Relevant ${nextTopic.field} topic with promise, but not yet ready without a stronger methods revision.`
+if (reviewerUseTopicButton) {
+  reviewerUseTopicButton.addEventListener("click", () => {
+    state.reviewerSelection = {
+      type: "topic",
+      id: state.currentTopicId
     };
-
-    renderForm();
+    reviewerPasscodeInput.value = "";
     renderAllTopicBoundViews();
-    activateView("review");
-    showToast("Swarm-refined topic created and loaded into the review workflow.");
-  })();
-});
+    showToast("Topic manuscript restored for Reviewer Mode.");
+  });
+}
 
-analyzeUploadedPdfButton.addEventListener("click", () => {
-  void (async () => {
-    const file = pdfUploadInput.files?.[0];
-    if (!file) {
-      showToast("Choose a PDF manuscript before running AI review.");
-      setUploadReviewStatus({
-        phase: "error",
-        source: "sample",
-        title: "No manuscript selected",
-        detail: "Choose a PDF file first."
-      });
-      renderAuthorMode();
+if (reviewerPasscodeForm) {
+  reviewerPasscodeForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const selectedAdmin = getSelectedAdminManuscript();
+    const enteredPasscode = reviewerPasscodeInput.value.trim();
+
+    if (!selectedAdmin) {
+      showToast("Select an instructor packet before entering a passcode.");
       return;
     }
 
-    analyzeUploadedPdfButton.textContent = "Reviewing...";
-    analyzeUploadedPdfButton.disabled = true;
-    setUploadReviewStatus({
-      phase: "loading",
-      source: "sample",
-      title: `Analyzing ${file.name}`,
-      detail: "Uploading and reviewing manuscript."
-    });
-    renderAuthorMode();
-
-    try {
-      const review = isStaticDemo ? buildDemoUploadedReview(file.name) : await reviewPdfViaApi(file);
-      state.uploadedPdfReview = review;
-      state.authorDraft.responseOne = `We appreciate Reviewer 1's comment regarding ${review.manuscriptTitle}. In the revision, we will address this concern directly and point to the updated sections in the manuscript.`;
-      state.authorDraft.responseTwo = "We thank Reviewer 2 for the detailed feedback and will clarify the design logic, evidence alignment, and any claims that currently exceed the presented data.";
-      state.authorDraft.coverLetter = `Dear Editor, thank you for the detailed review of ${review.manuscriptTitle}. We are preparing a revision that addresses the major comments, strengthens the methodological explanation, and corrects the APA reference issues identified in the review.`;
-      setUploadReviewStatus({
-        phase: "success",
-        source: "live",
-        title: `Live review ready for ${review.manuscriptTitle}`,
-        detail: "Review comments are ready."
-      });
-      renderUploadedReview();
-      renderAuthorMode();
-      activateView("author");
-      showToast(isStaticDemo ? "Static demo review generated." : "Uploaded manuscript reviewed with OpenAI.");
-    } catch (error) {
-      state.uploadedPdfReview = null;
-      const formattedError = formatUploadErrorMessage(error instanceof Error ? error.message : "");
-      setUploadReviewStatus({
-        phase: "error",
-        source: "sample",
-        title: formattedError.title,
-        detail: `${formattedError.detail} Sample packet remains available.`
-      });
-      renderUploadedReview();
-      renderAuthorMode();
-      showToast(formattedError.title);
-    } finally {
-      analyzeUploadedPdfButton.textContent = "Review My Manuscript";
-      analyzeUploadedPdfButton.disabled = false;
+    if (!enteredPasscode) {
+      showToast("Enter the reviewer passcode first.");
+      return;
     }
-  })();
-});
+
+    if (enteredPasscode !== selectedAdmin.passcode) {
+      showToast("That passcode does not match this reviewer packet.");
+      return;
+    }
+
+    if (!isAdminManuscriptUnlocked(selectedAdmin.id)) {
+      state.unlockedAdminIds.push(selectedAdmin.id);
+    }
+
+    reviewerPasscodeInput.value = "";
+    renderAllTopicBoundViews();
+    showToast("Reviewer packet unlocked.");
+  });
+}
+
+if (adminManuscriptForm) {
+  adminManuscriptForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void (async () => {
+      const title = document.getElementById("admin-manuscript-title").value.trim();
+      const field = document.getElementById("admin-manuscript-field").value;
+      const note = document.getElementById("admin-manuscript-note").value.trim();
+      const passcode = document.getElementById("admin-manuscript-passcode").value.trim();
+      const file = document.getElementById("admin-manuscript-file").files?.[0];
+
+      if (!title || !passcode || !file) {
+        showToast("Add a title, passcode, and PDF before uploading.");
+        return;
+      }
+
+      if (file.type !== "application/pdf") {
+        showToast("Only PDF reviewer packets are supported.");
+        return;
+      }
+
+      if (file.size > ADMIN_MANUSCRIPT_LIMIT_BYTES) {
+        showToast("Use a PDF smaller than 2.5 MB for the reviewer library.");
+        return;
+      }
+
+      const submitButton = adminManuscriptForm.querySelector("button[type='submit']");
+      if (submitButton) {
+        submitButton.textContent = "Uploading...";
+        submitButton.disabled = true;
+      }
+
+      try {
+        const pdfDataUrl = await readFileAsDataUrl(file);
+        const previousManuscripts = [...state.adminManuscripts];
+        const nextPacket = {
+          id: `admin-${slugify(title)}-${Date.now().toString(36)}`,
+          title,
+          field,
+          note,
+          passcode,
+          fileName: file.name,
+          pdfDataUrl,
+          createdAt: new Date().toISOString()
+        };
+
+        state.adminManuscripts.unshift(nextPacket);
+        if (!persistAdminManuscripts()) {
+          state.adminManuscripts = previousManuscripts;
+          showToast("This PDF could not be saved locally. Try a smaller file or remove an older reviewer packet.");
+          return;
+        }
+        state.reviewerSelection = {
+          type: "admin",
+          id: nextPacket.id
+        };
+        adminManuscriptForm.reset();
+        document.getElementById("admin-manuscript-field").value = "Learning Sciences";
+        renderAllTopicBoundViews();
+        showToast("Reviewer packet uploaded. Students will need the passcode to open it.");
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : "Reviewer packet upload failed.");
+      } finally {
+        if (submitButton) {
+          submitButton.textContent = "Upload Reviewer Packet";
+          submitButton.disabled = false;
+        }
+      }
+    })();
+  });
+}
+
+if (feedbackToAuthorButton) {
+  feedbackToAuthorButton.addEventListener("click", () => {
+    activateView("author");
+    showToast("Switched to Author Mode. Now practice responding to review comments.");
+  });
+}
+
+if (authorToReviewButton) {
+  authorToReviewButton.addEventListener("click", () => {
+    activateView("review");
+    showToast("Back in Reviewer Mode. Re-read your review with the author perspective in mind.");
+  });
+}
+
+if (downloadPdfButton) {
+  downloadPdfButton.addEventListener("click", () => {
+    downloadCurrentTopicPdf();
+  });
+}
+
+if (downloadAdminPdfButton) {
+  downloadAdminPdfButton.addEventListener("click", () => {
+    downloadCurrentTopicPdf();
+  });
+}
+
+if (resetUploadedReviewButton) {
+  resetUploadedReviewButton.addEventListener("click", () => {
+    state.uploadedPdfReview = null;
+    setUploadReviewStatus({
+      phase: "idle",
+      source: "sample",
+      title: "Sample packet active",
+      detail: "Sample packet restored."
+    });
+    renderUploadedReview();
+    renderAuthorMode();
+    showToast("Sample packet restored.");
+  });
+}
+
+if (form) {
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (getCurrentReviewerContext().isLocked) {
+      showToast("Unlock the manuscript before submitting a review.");
+      return;
+    }
+
+    state.review.summary = document.getElementById("summary").value.trim();
+    state.review.major = document.getElementById("major-comments").value.trim();
+    state.review.minor = document.getElementById("minor-comments").value.trim();
+    state.review.editor = document.getElementById("editor-comments").value.trim();
+
+    if (!state.review.summary || !state.review.major) {
+      showToast("Please complete the summary and major comments before submission.");
+      return;
+    }
+
+    computeFeedback(state.review);
+    renderFeedback();
+    activateView("feedback");
+    showToast("Review submitted. Coaching report is ready, and you can continue into Author Mode next.");
+  });
+}
+
+if (authorForm) {
+  authorForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    state.authorDraft.responseOne = document.getElementById("author-response-one").value.trim();
+    state.authorDraft.responseTwo = document.getElementById("author-response-two").value.trim();
+    state.authorDraft.coverLetter = document.getElementById("author-cover-letter").value.trim();
+
+    if (!state.authorDraft.responseOne || !state.authorDraft.responseTwo || !state.authorDraft.coverLetter) {
+      showToast("Complete all author response sections before submitting.");
+      return;
+    }
+
+    showToast("Revision response submitted. You can now return to Reviewer Mode and compare the two perspectives.");
+    activateView("dashboard");
+  });
+}
+
+if (topicForm) {
+  topicForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    void (async () => {
+      const localTopic = buildTopicFromForm();
+      if (!localTopic) return;
+
+      let nextTopic = localTopic;
+      const submitButton = topicForm.querySelector("button[type='submit']");
+      if (submitButton) submitButton.textContent = "Generating...";
+
+      if (isStaticDemo) {
+        if (submitButton) submitButton.textContent = "Generate Topic";
+        showToast("Static demo mode: local topic generated.");
+      } else {
+        try {
+          const manuscriptData = await generateTopicViaApi({
+            title: localTopic.title,
+            field: localTopic.field,
+            context: localTopic.context,
+            brief: localTopic.brief
+          });
+          nextTopic = normalizeApiTopic(localTopic, manuscriptData);
+          showToast("Live swarm manuscript generated from OpenAI.");
+        } catch (error) {
+          showToast(error instanceof Error ? `${error.message} Using local fallback manuscript.` : "Using local fallback manuscript.");
+        } finally {
+          if (submitButton) submitButton.textContent = "Generate Topic";
+        }
+      }
+
+      const existingIndex = topicLibrary.findIndex((topic) => topic.id === nextTopic.id);
+      if (existingIndex >= 0) {
+        if (topicLibrary[existingIndex].generatedBundle?.pdfUrl) {
+          URL.revokeObjectURL(topicLibrary[existingIndex].generatedBundle.pdfUrl);
+        }
+        topicLibrary[existingIndex] = nextTopic;
+      } else {
+        topicLibrary.unshift(nextTopic);
+      }
+
+      state.currentTopicId = nextTopic.id;
+      state.reviewerSelection = {
+        type: "topic",
+        id: nextTopic.id
+      };
+      state.review = {
+        ...state.review,
+        summary: `This manuscript addresses ${nextTopic.title.toLowerCase()} in ${nextTopic.context}, but the study design needs clearer support before the claims can be accepted.`,
+        major: `The authors should clarify implementation fidelity, measurement validity, and whether the analytic model justifies the intervention claims made about ${nextTopic.title.toLowerCase()}.`,
+        minor: "The manuscript would also benefit from clearer table labels, contextual detail, and tighter discussion framing.",
+        editor: `Relevant ${nextTopic.field} topic with promise, but not yet ready without a stronger methods revision.`
+      };
+
+      renderForm();
+      renderAllTopicBoundViews();
+      activateView("review");
+      showToast("Swarm-refined topic created and loaded into the review workflow.");
+    })();
+  });
+}
+
+if (analyzeUploadedPdfButton) {
+  analyzeUploadedPdfButton.addEventListener("click", () => {
+    void (async () => {
+      const file = pdfUploadInput?.files?.[0];
+      if (!file) {
+        showToast("Choose a PDF manuscript before running AI review.");
+        setUploadReviewStatus({
+          phase: "error",
+          source: "sample",
+          title: "No manuscript selected",
+          detail: "Choose a PDF file first."
+        });
+        renderAuthorMode();
+        return;
+      }
+
+      analyzeUploadedPdfButton.textContent = "Reviewing...";
+      analyzeUploadedPdfButton.disabled = true;
+      setUploadReviewStatus({
+        phase: "loading",
+        source: isStaticDemo ? "sample" : "live",
+        title: `Analyzing ${file.name}`,
+        detail: "Uploading and reviewing manuscript."
+      });
+      renderAuthorMode();
+
+      try {
+        const review = isStaticDemo ? buildDemoUploadedReview(file.name) : await reviewPdfViaApi(file);
+        state.uploadedPdfReview = review;
+        state.authorDraft.responseOne = `We appreciate Reviewer 1's comment regarding ${review.manuscriptTitle}. In the revision, we will address this concern directly and point to the updated sections in the manuscript.`;
+        state.authorDraft.responseTwo = "We thank Reviewer 2 for the detailed feedback and will clarify the design logic, evidence alignment, and any claims that currently exceed the presented data.";
+        state.authorDraft.coverLetter = `Dear Editor, thank you for the detailed review of ${review.manuscriptTitle}. We are preparing a revision that addresses the major comments, strengthens the methodological explanation, and corrects the APA reference issues identified in the review.`;
+        setUploadReviewStatus({
+          phase: "success",
+          source: isStaticDemo ? "sample" : "live",
+          title: `${isStaticDemo ? "Demo" : "Live"} review ready for ${review.manuscriptTitle}`,
+          detail: "Review comments are ready."
+        });
+        renderUploadedReview();
+        renderAuthorMode();
+        activateView("author");
+        showToast(isStaticDemo ? "Static demo review generated." : "Uploaded manuscript reviewed with OpenAI.");
+      } catch (error) {
+        state.uploadedPdfReview = null;
+        const formattedError = formatUploadErrorMessage(error instanceof Error ? error.message : "");
+        setUploadReviewStatus({
+          phase: "error",
+          source: "sample",
+          title: formattedError.title,
+          detail: `${formattedError.detail} Sample packet remains available.`
+        });
+        renderUploadedReview();
+        renderAuthorMode();
+        showToast(formattedError.title);
+      } finally {
+        analyzeUploadedPdfButton.textContent = "Review My Manuscript";
+        analyzeUploadedPdfButton.disabled = false;
+      }
+    })();
+  });
+}
 
 renderPipeline();
 renderAllTopicBoundViews();
 renderForm();
 renderCohortTable();
 renderUploadedReview();
-activateView("landing");
+window.addEventListener("hashchange", () => {
+  activateView(window.location.hash.replace(/^#/, "") || "landing");
+});
+window.addEventListener("popstate", () => {
+  activateView(window.location.hash.replace(/^#/, "") || "landing");
+});
+activateView(window.location.hash.replace(/^#/, "") || "landing");

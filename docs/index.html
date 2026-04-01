@@ -30,8 +30,8 @@
         <nav class="topnav">
           <button data-view-target="landing">Home</button>
           <button data-view-target="dashboard">Learner Dashboard</button>
-          <button data-view-target="review">Reviewer Mode</button>
-          <button data-view-target="author">Author Mode</button>
+          <button class="reviewer-nav-btn" data-view-target="review">Reviewer Mode</button>
+          <button class="author-nav-btn" data-view-target="author">Author Mode</button>
           <button data-view-target="feedback">Feedback</button>
           <button data-view-target="instructor">Instructor Portal</button>
         </nav>
@@ -58,8 +58,8 @@
                 review, and see how an editor would read you back.
               </p>
               <div class="cta-row">
-                <button class="primary-btn" data-view-target="review">Enter Reviewer Mode</button>
-                <button class="secondary-btn" data-view-target="author">Enter Author Mode</button>
+                <button class="primary-btn reviewer-btn" data-view-target="review">Enter Reviewer Mode</button>
+                <button class="secondary-btn author-btn" data-view-target="author">Enter Author Mode</button>
                 <button class="secondary-btn" data-view-target="instructor">For Instructors</button>
               </div>
               <div class="orientation-note">
@@ -151,19 +151,19 @@
                 revision planning, and emotional perspective-taking after peer review.
               </p>
               <div class="cta-row">
-                <button class="primary-btn" data-view-target="review">Practice Reviewing</button>
-                <button class="secondary-btn" data-view-target="author">Practice Responding</button>
+                <button class="primary-btn reviewer-btn" data-view-target="review">Practice Reviewing</button>
+                <button class="secondary-btn author-btn" data-view-target="author">Practice Responding</button>
               </div>
             </article>
           </section>
 
           <div class="mode-grid">
-            <button class="mode-card" data-view-target="review">
+            <button class="mode-card reviewer-card" data-view-target="review">
               <span class="pill pill-blue">Reviewer Mode</span>
               <h3>Evaluate a manuscript</h3>
               <p>Read the APA PDF, submit major and minor comments, and issue a recommendation.</p>
             </button>
-            <button class="mode-card" data-view-target="author">
+            <button class="mode-card author-card" data-view-target="author">
               <span class="pill pill-green">Author Mode</span>
               <h3>Respond to review</h3>
               <p>Upload a manuscript, read comments, and draft your response.</p>
@@ -274,6 +274,32 @@
             </div>
           </div>
 
+          <section class="reviewer-access-shell panel">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Reviewer Access</p>
+                <h3>Choose a review packet</h3>
+              </div>
+              <div class="packet-source-pill" id="reviewer-source-pill">Topic manuscript</div>
+            </div>
+            <p class="reviewer-source-copy" id="reviewer-source-copy">
+              Review the active topic manuscript, or unlock an instructor-uploaded PDF with its passcode.
+            </p>
+            <div class="simulation-list reviewer-access-list" id="reviewer-access-list"></div>
+            <form class="reviewer-passcode-row" id="reviewer-passcode-form">
+              <input
+                id="reviewer-passcode-input"
+                type="password"
+                placeholder="Enter reviewer passcode"
+                autocomplete="off"
+              />
+              <button type="submit" class="secondary-btn reviewer-btn">Unlock Manuscript</button>
+              <button type="button" class="secondary-btn" id="reviewer-use-topic">
+                Use Topic Manuscript
+              </button>
+            </form>
+          </section>
+
           <section class="learning-bridge">
             <article class="bridge-card">
               <p class="eyebrow">Learning Path</p>
@@ -354,6 +380,7 @@
                   <h3>Submit your assessment</h3>
                 </div>
               </div>
+              <div class="review-lock-note" id="review-lock-note"></div>
 
               <form id="review-form" class="review-form">
                 <label>
@@ -737,6 +764,60 @@
             <section class="panel">
               <div class="panel-header">
                 <div>
+                  <p class="eyebrow">Reviewer Access Library</p>
+                  <h3>Upload a gated manuscript</h3>
+                </div>
+              </div>
+              <form id="admin-manuscript-form" class="review-form">
+                <label>
+                  <span>Manuscript title</span>
+                  <input id="admin-manuscript-title" type="text" placeholder="Enter the manuscript title" />
+                </label>
+
+                <label>
+                  <span>Field</span>
+                  <select id="admin-manuscript-field">
+                    <option value="Instructional Technology">Instructional Technology</option>
+                    <option value="Learning Sciences" selected>Learning Sciences</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Reviewer note</span>
+                  <textarea
+                    id="admin-manuscript-note"
+                    rows="3"
+                    placeholder="Optional context for reviewers."
+                  ></textarea>
+                </label>
+
+                <label>
+                  <span>Reviewer passcode</span>
+                  <input id="admin-manuscript-passcode" type="text" placeholder="Set a passcode" />
+                </label>
+
+                <label>
+                  <span>PDF manuscript</span>
+                  <input id="admin-manuscript-file" type="file" accept="application/pdf" />
+                </label>
+
+                <div class="tip-card">
+                  <strong>Reviewer access</strong>
+                  <p>
+                    Uploaded PDFs appear in Reviewer Mode. Students must enter the passcode before the
+                    manuscript and review form unlock.
+                  </p>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="primary-btn reviewer-btn">Upload Reviewer Packet</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
                   <p class="eyebrow">Swarm Topic Studio</p>
                   <h3>Create an admin topic</h3>
                 </div>
@@ -781,6 +862,18 @@
                   <button type="submit" class="primary-btn">Generate Topic</button>
                 </div>
               </form>
+            </section>
+          </div>
+
+          <div class="dashboard-grid topic-studio-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Locked Manuscripts</p>
+                  <h3>Reviewer packet library</h3>
+                </div>
+              </div>
+              <div class="simulation-list" id="admin-reviewer-library"></div>
             </section>
 
             <section class="panel">

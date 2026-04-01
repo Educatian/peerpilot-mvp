@@ -121,6 +121,26 @@ textarea { width: 100%; resize: vertical; }
   transform: translateY(-1px);
 }
 
+.topnav .reviewer-nav-btn {
+  border: 1px solid rgba(17, 40, 69, 0.1);
+}
+
+.topnav .reviewer-nav-btn.is-active,
+.topnav .reviewer-nav-btn:hover {
+  background: rgba(17, 40, 69, 0.08);
+  color: var(--primary);
+}
+
+.topnav .author-nav-btn {
+  border: 1px solid rgba(54, 108, 95, 0.14);
+}
+
+.topnav .author-nav-btn.is-active,
+.topnav .author-nav-btn:hover {
+  background: rgba(54, 108, 95, 0.1);
+  color: var(--green);
+}
+
 .icon-button, .avatar {
   width: 42px;
   height: 42px;
@@ -198,6 +218,16 @@ textarea { width: 100%; resize: vertical; }
   font-size: 0.98rem;
   line-height: 1.65;
   max-width: 34ch;
+}
+
+.mode-card.reviewer-card {
+  background: linear-gradient(180deg, rgba(230, 238, 249, 0.9), rgba(255, 255, 255, 0.86));
+  border-color: rgba(17, 40, 69, 0.14);
+}
+
+.mode-card.author-card {
+  background: linear-gradient(180deg, rgba(229, 241, 237, 0.9), rgba(255, 255, 255, 0.86));
+  border-color: rgba(54, 108, 95, 0.16);
 }
 
 .hero { grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr); min-height: calc(100vh - 170px); }
@@ -348,6 +378,23 @@ textarea { width: 100%; resize: vertical; }
   background: rgba(255, 255, 255, 0.75);
   color: var(--primary);
   border: 1px solid rgba(215, 224, 234, 0.92);
+}
+
+.reviewer-btn {
+  background: linear-gradient(180deg, #173153 0%, #112845 100%);
+  color: white;
+  border: 1px solid rgba(17, 40, 69, 0.1);
+}
+
+.secondary-btn.author-btn {
+  background: rgba(229, 241, 237, 0.92);
+  color: var(--green);
+  border-color: rgba(54, 108, 95, 0.16);
+}
+
+.primary-btn.author-btn {
+  background: linear-gradient(180deg, #4a8576 0%, #366c5f 100%);
+  box-shadow: 0 12px 22px rgba(54, 108, 95, 0.16);
 }
 .text-btn {
   display: inline-flex;
@@ -734,6 +781,78 @@ textarea { width: 100%; resize: vertical; }
 
 .transition-card {
   background: linear-gradient(180deg, rgba(245, 224, 199, 0.34), rgba(252, 251, 248, 0.98));
+}
+
+.reviewer-access-shell {
+  margin-bottom: 1rem;
+}
+
+.reviewer-source-copy {
+  margin: 0 0 1rem;
+  color: var(--ink-soft);
+  line-height: 1.65;
+}
+
+.reviewer-access-list {
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.access-card {
+  min-width: 240px;
+  flex: 1 1 280px;
+}
+
+.access-card.is-selected {
+  border-color: rgba(17, 40, 69, 0.24);
+  box-shadow: 0 14px 28px rgba(17, 40, 69, 0.1);
+}
+
+.admin-library-card {
+  align-items: start;
+}
+
+.access-empty-card {
+  width: 100%;
+}
+
+.reviewer-passcode-row {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.reviewer-passcode-row input {
+  flex: 1 1 240px;
+  min-height: 46px;
+  padding: 0.85rem 1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(215, 224, 234, 0.95);
+  background: rgba(248, 250, 252, 0.95);
+}
+
+.review-lock-note:empty {
+  display: none;
+}
+
+.review-lock-card {
+  margin-bottom: 1rem;
+  border: 1px solid rgba(178, 135, 75, 0.16);
+  background: rgba(247, 239, 227, 0.92);
+}
+
+.review-form.is-disabled {
+  opacity: 0.58;
+}
+
+.review-form.is-disabled textarea,
+.review-form.is-disabled input,
+.review-form.is-disabled select {
+  cursor: not-allowed;
+}
+
+.danger-text-btn {
+  color: var(--red);
 }
 
 .packet-source-pill {
