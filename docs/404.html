@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PeerPilot Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@300;400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <button class="brand-button" data-view-target="landing">
+          <span class="brand-mark">PP</span>
+          <span class="brand-copy">
+            <strong>PeerPilot</strong>
+            <small>Instructional Technology and Learning Sciences review lab</small>
+          </span>
+        </button>
+
+        <nav class="topnav">
+          <button data-view-target="landing">Home</button>
+          <button data-view-target="dashboard">Learner Dashboard</button>
+          <button data-view-target="review">Reviewer Mode</button>
+          <button data-view-target="author">Author Mode</button>
+          <button data-view-target="feedback">Feedback</button>
+          <button data-view-target="instructor">Instructor Portal</button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="icon-button" aria-label="Notifications">
+            <span class="material-symbols-outlined">notifications</span>
+          </button>
+          <button class="icon-button" aria-label="Settings">
+            <span class="material-symbols-outlined">settings</span>
+          </button>
+          <div class="avatar">AR</div>
+        </div>
+      </header>
+
+      <main class="main-shell">
+        <section class="view is-active" data-view="landing">
+          <div class="hero">
+            <div class="hero-copy">
+              <p class="eyebrow">Peer Review Studio</p>
+              <h1>Peer review, rehearsed.</h1>
+              <p class="lede">
+                A quiet training ground for graduate researchers. Read the manuscript, write the
+                review, and see how an editor would read you back.
+              </p>
+              <div class="cta-row">
+                <button class="primary-btn" data-view-target="review">Enter Reviewer Mode</button>
+                <button class="secondary-btn" data-view-target="author">Enter Author Mode</button>
+                <button class="secondary-btn" data-view-target="instructor">For Instructors</button>
+              </div>
+              <div class="orientation-note">
+                <strong>New here?</strong>
+                Start with Reviewer Mode for critique. Start with Author Mode for rebuttal.
+              </div>
+            </div>
+
+            <div class="hero-stage">
+              <div class="stage-card">
+                <div class="stage-topline">
+                  <span class="pill pill-amber">MS-204-PX</span>
+                  <span class="muted-label">Blind Review Mode</span>
+                </div>
+                <h2 id="landing-topic-title">AI Feedback Timing in Teacher Dashboards</h2>
+                <p class="stage-copy">
+                  Reviewer 2 is asked to judge method, clarity, and editorial fit.
+                </p>
+                <div class="stage-steps">
+                  <div>
+                    <span>1</span>
+                    <strong>Read the manuscript</strong>
+                  </div>
+                  <div>
+                    <span>2</span>
+                    <strong>Write a structured review</strong>
+                  </div>
+                  <div>
+                    <span>3</span>
+                    <strong>Compare with experts</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="section-block feature-band">
+            <article class="feature-spotlight">
+              <p class="eyebrow">Built for Practice</p>
+              <h3>Editorial rigor without editorial bureaucracy.</h3>
+              <p>
+                Reviewer and author perspectives stay separate, so students can rehearse both with clarity.
+              </p>
+            </article>
+            <div class="feature-grid">
+              <article class="feature-card">
+                <span class="material-symbols-outlined">menu_book</span>
+                <h4>Field-bounded manuscripts</h4>
+                <p>Only instructional technology and learning sciences scenarios.</p>
+              </article>
+              <article class="feature-card">
+                <span class="material-symbols-outlined">rate_review</span>
+                <h4>Structured reviewer form</h4>
+                <p>Summary, major concerns, minor concerns, method, recommendation.</p>
+              </article>
+              <article class="feature-card">
+                <span class="material-symbols-outlined">psychology</span>
+                <h4>Coaching feedback</h4>
+                <p>See what you caught, what you missed, and what to sharpen next.</p>
+              </article>
+              <article class="feature-card">
+                <span class="material-symbols-outlined">school</span>
+                <h4>Instructor-ready view</h4>
+                <p>Monitor cohorts, spot weak patterns, and assign new simulations.</p>
+              </article>
+            </div>
+          </section>
+        </section>
+
+        <section class="view" data-view="dashboard">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Learner Dashboard</p>
+              <h2>Welcome back, Dr. Aris.</h2>
+              <p class="section-copy">
+                You have one active review due this week and one swarm-refined topic prepared
+                by the admin for the next simulation cycle.
+              </p>
+            </div>
+            <button class="primary-btn" data-view-target="review">Continue Reviewer Mode</button>
+          </div>
+
+          <section class="start-here-panel">
+            <article class="start-here-card">
+              <p class="eyebrow">Start Here</p>
+              <h3>Choose the kind of practice you need today</h3>
+              <p>
+                Reviewer Mode trains critique and decision-making. Author Mode trains response,
+                revision planning, and emotional perspective-taking after peer review.
+              </p>
+              <div class="cta-row">
+                <button class="primary-btn" data-view-target="review">Practice Reviewing</button>
+                <button class="secondary-btn" data-view-target="author">Practice Responding</button>
+              </div>
+            </article>
+          </section>
+
+          <div class="mode-grid">
+            <button class="mode-card" data-view-target="review">
+              <span class="pill pill-blue">Reviewer Mode</span>
+              <h3>Evaluate a manuscript</h3>
+              <p>Read the APA PDF, submit major and minor comments, and issue a recommendation.</p>
+            </button>
+            <button class="mode-card" data-view-target="author">
+              <span class="pill pill-green">Author Mode</span>
+              <h3>Respond to review</h3>
+              <p>Upload a manuscript, read comments, and draft your response.</p>
+            </button>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span>Active Simulations</span>
+              <strong>2</strong>
+              <small>1 review, 1 editor decision</small>
+            </article>
+            <article class="stat-card">
+              <span>Average Review Score</span>
+              <strong id="dashboard-average-score">84</strong>
+              <small>Across completed simulations</small>
+            </article>
+            <article class="stat-card">
+              <span>Best Strength</span>
+              <strong>Structure</strong>
+              <small>Consistently organized reviews</small>
+            </article>
+            <article class="stat-card">
+              <span>Focus Area</span>
+              <strong>Specificity</strong>
+              <small>Add line or figure references</small>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Active Simulations</p>
+                  <h3>Today's practice queue</h3>
+                </div>
+              </div>
+              <div class="simulation-list">
+                <button class="simulation-card" data-view-target="review">
+                  <span class="pill pill-blue" id="dashboard-topic-field">Learning Sciences</span>
+                  <h4 id="dashboard-topic-title">AI Feedback Timing in Teacher Dashboards</h4>
+                  <p id="dashboard-topic-summary">Reviewer 2 assignment. Draft review saved. Due in 3 days.</p>
+                  <div class="progress-row">
+                    <div class="bar"><i style="width: 65%"></i></div>
+                    <strong>65%</strong>
+                  </div>
+                </button>
+                <button class="simulation-card" data-view-target="author">
+                  <span class="pill pill-green">Author Revision</span>
+                  <h4 id="author-dashboard-topic-title">AI Feedback Timing in Teacher Dashboards</h4>
+                  <p>Respond to reviewer comments and draft a revision letter.</p>
+                  <div class="progress-row">
+                    <div class="bar"><i style="width: 40%"></i></div>
+                    <strong>40%</strong>
+                  </div>
+                </button>
+                <button class="simulation-card" data-view-target="feedback">
+                  <span class="pill pill-green">Completed</span>
+                  <h4 id="completed-topic-title">Generative Scaffolding and Self-Regulated Learning</h4>
+                  <p>Coaching report available. Compare your review with benchmark feedback.</p>
+                  <div class="progress-row">
+                    <div class="bar"><i style="width: 100%"></i></div>
+                    <strong>84/100</strong>
+                  </div>
+                </button>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Optional Context</p>
+                  <h3>Editorial pipeline snapshot</h3>
+                </div>
+              </div>
+              <div class="context-note">
+                <strong>You can ignore this on your first pass.</strong>
+                <p>
+                  This panel is here to help students connect their exercise to a broader journal
+                  workflow, but your main task is still the practice queue on the left.
+                </p>
+              </div>
+              <div class="pipeline-grid" id="pipeline-grid"></div>
+            </section>
+          </div>
+
+          <div class="skill-panel">
+            <div>
+              <p class="eyebrow">Scholarship Metrics</p>
+              <h3>Current competency profile</h3>
+            </div>
+            <div class="metric-list" id="metric-list"></div>
+          </div>
+        </section>
+
+        <section class="view" data-view="review">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Reviewer Mode</p>
+              <h2 id="review-page-title">AI Feedback Timing in Teacher Dashboards</h2>
+              <p class="section-copy">
+                Reviewer 2 assignment. Draft a structured review with evidence-based comments.
+              </p>
+            </div>
+            <div class="review-status">
+              <span class="pill pill-soft">Draft</span>
+              <span class="deadline">Due in 3 days</span>
+            </div>
+          </div>
+
+          <section class="learning-bridge">
+            <article class="bridge-card">
+              <p class="eyebrow">Learning Path</p>
+              <h3>Reviewer practice in 4 steps</h3>
+              <div class="bridge-steps">
+                <span>1. Read the manuscript and identify the study's core claim.</span>
+                <span>2. Separate major methodological concerns from minor editorial fixes.</span>
+                <span>3. Submit your review and compare it with benchmark feedback.</span>
+                <span>4. Continue into Author Mode to feel how your critique lands.</span>
+              </div>
+            </article>
+          </section>
+
+          <section class="quick-tip-row">
+            <article class="quick-tip-card">
+              <strong>First-pass tip</strong>
+              <p>
+                On your first read, do not try to critique everything. Start by locating the main
+                claim, the design, and the weakest evidence link.
+              </p>
+            </article>
+          </section>
+
+          <section class="role-anchor">
+            <article class="role-anchor-card">
+              <strong>Your role right now</strong>
+              <p>
+                You are not fixing the manuscript. You are judging whether the evidence, design,
+                and claims are strong enough for revision or acceptance.
+              </p>
+            </article>
+            <article class="role-anchor-card">
+              <strong>What success looks like</strong>
+              <p>
+                A good student review is specific, fair, and actionable. It helps the editor decide
+                and helps the author know what to revise next.
+              </p>
+            </article>
+          </section>
+
+          <div class="workspace-grid">
+            <article class="panel manuscript-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Manuscript Reader</p>
+                  <h3 id="manuscript-title"></h3>
+                </div>
+                <span class="muted-label">Page 4 of 14</span>
+              </div>
+              <p class="abstract" id="manuscript-abstract"></p>
+              <div class="pdf-viewer-toolbar">
+                <span class="pill pill-blue">APA Manuscript PDF</span>
+                <button class="secondary-btn" id="download-manuscript-pdf" type="button">
+                  Download PDF
+                </button>
+              </div>
+              <div class="pdf-shell">
+                <iframe
+                  id="manuscript-pdf-frame"
+                  class="pdf-frame"
+                  title="Generated manuscript PDF"
+                ></iframe>
+              </div>
+              <div class="manuscript-body" id="manuscript-body"></div>
+              <div class="annotation-card">
+                <strong>Reviewer Note</strong>
+                <p>
+                  Is the stress confounder accounted for in the control group? This should be
+                  clarified in the methods or discussion.
+                </p>
+              </div>
+            </article>
+
+            <section class="panel review-form-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Structured Review</p>
+                  <h3>Submit your assessment</h3>
+                </div>
+              </div>
+
+              <form id="review-form" class="review-form">
+                <label>
+                  <span>Summary of manuscript</span>
+                  <textarea
+                    id="summary"
+                    rows="4"
+                    placeholder="Summarize the paper's goal, method, and central claim."
+                  ></textarea>
+                </label>
+
+                <label>
+                  <span>Major comments</span>
+                  <textarea
+                    id="major-comments"
+                    rows="5"
+                    placeholder="Describe important methodological or conceptual concerns."
+                  ></textarea>
+                </label>
+
+                <label>
+                  <span>Minor comments</span>
+                  <textarea
+                    id="minor-comments"
+                    rows="3"
+                    placeholder="Capture formatting, wording, or presentation issues."
+                  ></textarea>
+                </label>
+
+                <label>
+                  <span>Comments to the editor</span>
+                  <textarea
+                    id="editor-comments"
+                    rows="3"
+                    placeholder="Add confidential concerns about ethics, scope, or fit."
+                  ></textarea>
+                </label>
+
+                <div class="field-block">
+                  <span>Methodology rating</span>
+                  <div class="choice-row" id="methodology-rating">
+                    <button type="button" data-score="1">1</button>
+                    <button type="button" data-score="2">2</button>
+                    <button type="button" data-score="3" class="is-selected">3</button>
+                    <button type="button" data-score="4">4</button>
+                    <button type="button" data-score="5">5</button>
+                  </div>
+                </div>
+
+                <div class="field-block">
+                  <span>Final recommendation</span>
+                  <div class="choice-row choice-row-wide" id="recommendation-choice">
+                    <button type="button" data-value="reject">Reject</button>
+                    <button type="button" data-value="major revision" class="is-selected">
+                      Major Revision
+                    </button>
+                    <button type="button" data-value="minor revision">Minor Revision</button>
+                    <button type="button" data-value="accept">Accept</button>
+                  </div>
+                </div>
+
+                <div class="tip-card">
+                  <strong>Reviewer guidance</strong>
+                  <p>
+                    Use respectful, specific language. Strong reviews cite sections, figures,
+                    or methodological details rather than only broad judgments.
+                  </p>
+                </div>
+
+                <div class="form-actions">
+                  <button type="button" class="secondary-btn" id="save-draft">
+                    Save Draft
+                  </button>
+                  <button type="submit" class="primary-btn">Submit Review</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" data-view="author">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Author Mode</p>
+              <h2 id="author-page-title">AI Feedback Timing in Teacher Dashboards</h2>
+            </div>
+            <div class="review-status">
+              <span class="pill pill-green">Revise and Resubmit</span>
+              <span class="deadline">Response due in 10 days</span>
+            </div>
+          </div>
+
+          <div class="author-layout">
+            <div class="author-left-column">
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <p class="eyebrow">Upload</p>
+                    <h3>Upload Manuscript</h3>
+                  </div>
+                </div>
+                <div class="tip-card upload-review-card">
+                  <div class="upload-status-panel" id="upload-status-panel">
+                    <strong>Sample packet active</strong>
+                    <p>
+                      No manuscript uploaded yet.
+                    </p>
+                  </div>
+                  <input id="pdf-upload-input" type="file" accept="application/pdf" />
+                  <div class="form-actions upload-actions">
+                    <button type="button" class="secondary-btn" id="analyze-uploaded-pdf">
+                      Review Manuscript
+                    </button>
+                    <button type="button" class="secondary-btn" id="reset-uploaded-review">
+                      Use Sample
+                    </button>
+                  </div>
+                  <p class="upload-help-text" id="upload-help-text"></p>
+                  <div class="metric-list" id="uploaded-review-result"></div>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <p class="eyebrow">Review Feedback</p>
+                    <h3>Review Comments</h3>
+                  </div>
+                  <div class="packet-source-pill" id="author-packet-source">Sample packet</div>
+                </div>
+                <div class="comment-stack">
+                  <details class="comment-disclosure" open>
+                    <summary>
+                      <span id="author-reviewer-one-label">Reviewer 1</span>
+                      <span class="comment-hint">Open</span>
+                    </summary>
+                    <div class="comment-body" id="author-reviewer-one"></div>
+                  </details>
+                  <details class="comment-disclosure">
+                    <summary>
+                      <span id="author-reviewer-two-label">Reviewer 2</span>
+                      <span class="comment-hint">Open</span>
+                    </summary>
+                    <div class="comment-body" id="author-reviewer-two"></div>
+                  </details>
+                  <details class="comment-disclosure">
+                    <summary>
+                      <span id="author-editor-note-label">Editor</span>
+                      <span class="comment-hint">Open</span>
+                    </summary>
+                    <div class="comment-body" id="author-editor-note"></div>
+                  </details>
+                </div>
+              </section>
+            </div>
+
+            <section class="panel review-form-panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Response</p>
+                  <h3>Draft Response</h3>
+                </div>
+                <div class="packet-source-pill focus-pill">Primary Task</div>
+              </div>
+              <form id="author-form" class="review-form">
+                <label>
+                  <span>Response to Reviewer 1</span>
+                  <textarea
+                    id="author-response-one"
+                    rows="5"
+                    placeholder="Describe what changed in the manuscript."
+                  ></textarea>
+                </label>
+
+                <label>
+                  <span>Response to Reviewer 2</span>
+                  <textarea
+                    id="author-response-two"
+                    rows="5"
+                    placeholder="Respond with evidence and revision notes."
+                  ></textarea>
+                </label>
+
+                <details class="comment-disclosure secondary-disclosure">
+                  <summary>
+                    <span>Revision cover letter</span>
+                    <span class="comment-hint">Open</span>
+                  </summary>
+                  <div class="comment-body">
+                    <textarea
+                      id="author-cover-letter"
+                      rows="5"
+                      placeholder="Summarize the major revisions."
+                    ></textarea>
+                  </div>
+                </details>
+
+                <div class="tip-card">
+                  <strong>Tip</strong>
+                  <p>Point to manuscript changes, not defensive explanations.</p>
+                  <div class="form-actions">
+                    <button type="button" class="secondary-btn" id="author-to-review">
+                      Back to Reviewer Mode
+                    </button>
+                  </div>
+                </div>
+
+                  <div class="form-actions">
+                    <button type="button" class="text-btn" id="save-author-draft">Save Draft</button>
+                    <button type="submit" class="primary-btn">Submit Revision Response</button>
+                  </div>
+                </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="view" data-view="feedback">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Feedback and Coaching</p>
+              <h2>Review Coaching</h2>
+              <p class="section-copy">Compare your review, spot one missed issue, and move on.</p>
+            </div>
+            <div class="score-card">
+              <span>Overall Score</span>
+              <strong id="overall-score">84</strong>
+              <small id="score-band">High proficiency</small>
+            </div>
+          </div>
+
+          <section class="learning-bridge">
+            <article class="bridge-card">
+              <p class="eyebrow">Why This Screen Matters</p>
+              <h3>Turn performance into the next practice move</h3>
+              <div class="bridge-steps">
+                <span>1. Compare your judgment with the benchmark review.</span>
+                <span>2. Notice what you did well enough to repeat next time.</span>
+                <span>3. Identify one missed issue you want to catch earlier.</span>
+                <span>4. Continue into Author Mode to feel how those comments are received.</span>
+              </div>
+            </article>
+          </section>
+
+          <div class="feedback-grid">
+            <section class="panel comparison-panel">
+              <div class="comparison-header">
+                <div>
+                  <p class="eyebrow">Your Submission</p>
+                  <h3>Student review</h3>
+                </div>
+                <div>
+                  <p class="eyebrow">Benchmark Review</p>
+                  <h3>Senior editorial consensus</h3>
+                </div>
+              </div>
+
+              <div class="comparison-row">
+                <article>
+                  <h4>Summary</h4>
+                  <p id="feedback-summary"></p>
+                </article>
+                <article>
+                  <h4>Benchmark summary</h4>
+                  <p id="benchmark-summary"></p>
+                </article>
+              </div>
+
+              <div class="comparison-row">
+                <article>
+                  <h4>Major comments</h4>
+                  <p id="feedback-major"></p>
+                </article>
+                <article>
+                  <h4>Benchmark major comment</h4>
+                  <p id="benchmark-major"></p>
+                </article>
+              </div>
+            </section>
+
+            <aside class="feedback-sidebar">
+              <section class="panel">
+                <div class="tip-card">
+                  <strong>Use this page in 60 seconds</strong>
+                  <p>
+                    Read one strength to keep, one missed issue to watch for next time, and then
+                    move forward into Author Mode instead of rereading every line.
+                  </p>
+                </div>
+              </section>
+
+              <section class="panel">
+                <div class="panel-header">
+                  <div>
+                    <p class="eyebrow">Competency Matrix</p>
+                    <h3>Review dimensions</h3>
+                  </div>
+                </div>
+                <div class="metric-list" id="feedback-metrics"></div>
+              </section>
+
+              <section class="panel insights-panel">
+                <div class="insight-block">
+                  <h4>Editorial strengths</h4>
+                  <ul id="strength-list"></ul>
+                </div>
+                <div class="insight-block">
+                  <h4>Missed nuances</h4>
+                  <ul id="missed-list"></ul>
+                </div>
+              </section>
+
+              <section class="editor-counsel">
+                <p class="eyebrow">The Editor's Counsel</p>
+                <h3 id="editor-counsel-title">Sharpen methodological specificity</h3>
+                <p id="editor-counsel-copy"></p>
+                <div class="feedback-next-actions">
+                  <button class="primary-btn" id="feedback-to-author">Continue to Author Mode</button>
+                  <button class="secondary-btn" data-view-target="dashboard">Return to Dashboard</button>
+                </div>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="view" data-view="instructor">
+          <div class="section-header">
+            <div>
+              <p class="eyebrow">Instructor Portal</p>
+              <h2>Fall 2024 Research Methods</h2>
+              <p class="section-copy">
+                Monitor cohort progress, review quality, common weaknesses, and create swarm-refined
+                topics only within instructional technology and learning sciences.
+              </p>
+            </div>
+            <button class="primary-btn" data-view-target="dashboard">View Learner Flow</button>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Cohort Performance</p>
+                  <h3>Student review quality</h3>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Student</th>
+                      <th>Field</th>
+                      <th>Completion</th>
+                      <th>Quality</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cohort-table"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Editorial Insights</p>
+                  <h3>Common weaknesses</h3>
+                </div>
+              </div>
+              <div class="metric-list" id="weakness-list"></div>
+              <div class="tip-card">
+                <strong>Instructor note</strong>
+                <p>
+                  This cohort is strongest in tone and structure, but still needs practice
+                  citing exact lines, figures, and statistical inconsistencies.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          <div class="dashboard-grid topic-studio-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Swarm Topic Studio</p>
+                  <h3>Create an admin topic</h3>
+                </div>
+              </div>
+              <form id="topic-form" class="review-form">
+                <label>
+                  <span>Topic title</span>
+                  <input id="topic-title-input" type="text" value="AI Feedback Timing in Teacher Dashboards" />
+                </label>
+
+                <label>
+                  <span>Field</span>
+                  <select id="topic-field-input">
+                    <option value="Instructional Technology">Instructional Technology</option>
+                    <option value="Learning Sciences" selected>Learning Sciences</option>
+                  </select>
+                </label>
+
+                <label>
+                  <span>Learning context</span>
+                  <input id="topic-context-input" type="text" value="teacher dashboard use in blended middle school classrooms" />
+                </label>
+
+                <label>
+                  <span>Swarm refinement prompt</span>
+                  <textarea
+                    id="topic-brief-input"
+                    rows="4"
+                    placeholder="Describe the intervention, learner population, and review angle you want."
+                  >Focus on timing of AI-generated feedback, teacher decision quality, and classroom orchestration.</textarea>
+                </label>
+
+                <div class="tip-card">
+                  <strong>Swarm behavior</strong>
+                  <p>
+                    PeerPilot will refine the topic through theory, method, intervention, and assessment lenses,
+                    then produce a review-ready manuscript focus and benchmark critique.
+                  </p>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="primary-btn">Generate Topic</button>
+                </div>
+              </form>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Topic Library</p>
+                  <h3>Admin-created review topics</h3>
+                </div>
+              </div>
+              <div class="simulation-list" id="topic-library"></div>
+            </section>
+          </div>
+
+          <div class="dashboard-grid topic-studio-grid">
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Swarm Manuscript Builder</p>
+                  <h3>APA generation tracks</h3>
+                </div>
+              </div>
+              <div class="metric-list" id="swarm-track-list"></div>
+            </section>
+
+            <section class="panel">
+              <div class="panel-header">
+                <div>
+                  <p class="eyebrow">Generated Manuscript</p>
+                  <h3 id="generated-manuscript-title">APA PDF ready for review</h3>
+                </div>
+              </div>
+              <div class="simulation-list">
+                <div class="tip-card">
+                  <strong>Current output</strong>
+                  <p id="generated-manuscript-summary">
+                    The current topic has an APA-style manuscript generated from the swarm pipeline.
+                  </p>
+                </div>
+                <button class="primary-btn" id="download-admin-manuscript-pdf" type="button">
+                  Download APA PDF
+                </button>
+                <button class="secondary-btn" data-view-target="review" type="button">
+                  Open in Review Workspace
+                </button>
+              </div>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <div class="toast" id="toast" aria-live="polite"></div>
+    </div>
+
+    <script>
+      window.PEERPILOT_RUNTIME_MODE = "demo";
+    </script>
+    <script src="./app.js"></script>
+  </body>
+</html>
