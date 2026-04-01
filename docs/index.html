@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PeerPilot Demo</title>
+    <title>PeerPilot MVP</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -468,10 +468,24 @@
               <h2 id="author-page-title">AI Feedback Timing in Teacher Dashboards</h2>
             </div>
             <div class="review-status">
-              <span class="pill pill-green">Revise and Resubmit</span>
-              <span class="deadline">Response due in 10 days</span>
+              <span class="pill pill-green" id="author-status-pill">Revise and Resubmit</span>
+              <span class="deadline" id="author-status-deadline">Response due in 10 days</span>
             </div>
           </div>
+
+          <section class="panel author-workflow-shell">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Editorial Workflow</p>
+                <h3 id="author-workflow-title">Current stage</h3>
+              </div>
+              <div class="packet-source-pill" id="author-workflow-badge">Sample flow</div>
+            </div>
+            <p class="reviewer-source-copy" id="author-workflow-copy">
+              Upload a manuscript to enter the review queue and follow the editorial timeline.
+            </p>
+            <div class="workflow-stage-grid" id="author-workflow-stages"></div>
+          </section>
 
           <div class="author-layout">
             <div class="author-left-column">
@@ -492,7 +506,7 @@
                   <input id="pdf-upload-input" type="file" accept="application/pdf" />
                   <div class="form-actions upload-actions">
                     <button type="button" class="secondary-btn" id="analyze-uploaded-pdf">
-                      Review Manuscript
+                      Request Review
                     </button>
                     <button type="button" class="secondary-btn" id="reset-uploaded-review">
                       Use Sample
@@ -511,6 +525,7 @@
                   </div>
                   <div class="packet-source-pill" id="author-packet-source">Sample packet</div>
                 </div>
+                <div class="review-frame-card" id="author-review-frame"></div>
                 <div class="comment-stack">
                   <details class="comment-disclosure" open>
                     <summary>
@@ -545,6 +560,7 @@
                 </div>
                 <div class="packet-source-pill focus-pill">Primary Task</div>
               </div>
+              <div class="review-lock-note" id="author-response-note"></div>
               <form id="author-form" class="review-form">
                 <label>
                   <span>Response to Reviewer 1</span>
@@ -927,9 +943,6 @@
       <div class="toast" id="toast" aria-live="polite"></div>
     </div>
 
-    <script>
-      window.PEERPILOT_RUNTIME_MODE = "demo";
-    </script>
     <script src="./app.js"></script>
   </body>
 </html>

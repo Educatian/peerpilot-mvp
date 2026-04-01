@@ -41,7 +41,34 @@ const pdfReviewSchema = z.object({
   methodologyRating: z.number().int().min(1).max(5),
   recommendation: z.enum(["reject", "major revision", "minor revision", "accept"]),
   apaReferenceIssues: z.array(z.string()).max(5),
-  confidenceNote: z.string()
+  confidenceNote: z.string(),
+  reviewPersona: z.object({
+    label: z.string(),
+    specialty: z.string(),
+    stance: z.string()
+  }),
+  reviewerProfiles: z.array(
+    z.object({
+      label: z.string(),
+      role: z.string(),
+      focus: z.string()
+    })
+  ).min(2).max(3),
+  researchLenses: z.array(z.string()).min(3).max(5),
+  revisionPriorities: z.array(z.string()).min(3).max(5),
+  reviewIssues: z.array(
+    z.object({
+      section: z.string(),
+      issue: z.string(),
+      severity: z.enum(["major", "minor"]),
+      rationale: z.string(),
+      requestedAction: z.string()
+    })
+  ).min(3).max(5),
+  decisionRationale: z.array(z.string()).min(2).max(4),
+  reviewerLetters: z.array(z.string()).min(2).max(3),
+  editorLetter: z.string(),
+  counselMemo: z.string()
 });
 
 function getOpenAIClient() {
@@ -144,7 +171,7 @@ async function reviewUploadedPdf({ filename, base64Data }) {
           {
             type: "input_text",
             text:
-              "Review this manuscript as a journal peer reviewer in instructional technology or learning sciences. Return JSON only with manuscriptTitle, summary, majorComments, minorComments, methodologyRating (1-5), recommendation (reject|major revision|minor revision|accept), apaReferenceIssues, confidenceNote."
+              "Review this manuscript as a senior PhD-level journal reviewer in instructional technology or learning sciences. Use the voice of an experienced scholar who is constructive, theoretically grounded, methodologically exacting, and professionally respectful. Structure the review as if two complementary reviewers assessed the manuscript: one focused on learning sciences theory/design, and one focused on edtech methods/measurement. Critique the paper through explicit research lenses: theoretical framing, research design and intervention fidelity, measurement and analysis, claim calibration, equity or contextual validity where relevant, and APA scholarly reporting. Prioritize high-impact concerns first, distinguish major from minor problems, avoid vague criticism, and make the revision path clear. Reference specific sections, tables, figures, measures, or claims whenever the manuscript supports that level of specificity. Produce a thorough author-facing review packet. Return JSON only with manuscriptTitle, summary, majorComments, minorComments, methodologyRating (1-5), recommendation (reject|major revision|minor revision|accept), apaReferenceIssues, confidenceNote, reviewPersona ({label, specialty, stance}), reviewerProfiles (2 reviewer profile objects with label, role, focus), researchLenses (3-5 short lens labels), revisionPriorities (3-5 concrete priorities), reviewIssues (3-5 objects with section, issue, severity, rationale, requestedAction), decisionRationale (2-4 short editor rationale points explaining why the recommendation is major/minor/accept/reject), reviewerLetters (2 detailed reviewer letters written from the two reviewer profiles), editorLetter (a detailed decision letter that synthesizes those reviewer perspectives), and counselMemo (a concise revision strategy memo)."
           }
         ]
       }
@@ -182,7 +209,75 @@ async function reviewUploadedPdf({ filename, base64Data }) {
               items: { type: "string" },
               maxItems: 5
             },
-            confidenceNote: { type: "string" }
+            confidenceNote: { type: "string" },
+            reviewPersona: {
+              type: "object",
+              additionalProperties: false,
+              properties: {
+                label: { type: "string" },
+                specialty: { type: "string" },
+                stance: { type: "string" }
+              },
+              required: ["label", "specialty", "stance"]
+            },
+            reviewerProfiles: {
+              type: "array",
+              items: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  label: { type: "string" },
+                  role: { type: "string" },
+                  focus: { type: "string" }
+                },
+                required: ["label", "role", "focus"]
+              },
+              minItems: 2,
+              maxItems: 3
+            },
+            researchLenses: {
+              type: "array",
+              items: { type: "string" },
+              minItems: 3,
+              maxItems: 5
+            },
+            revisionPriorities: {
+              type: "array",
+              items: { type: "string" },
+              minItems: 3,
+              maxItems: 5
+            },
+            reviewIssues: {
+              type: "array",
+              items: {
+                type: "object",
+                additionalProperties: false,
+                properties: {
+                  section: { type: "string" },
+                  issue: { type: "string" },
+                  severity: { type: "string", enum: ["major", "minor"] },
+                  rationale: { type: "string" },
+                  requestedAction: { type: "string" }
+                },
+                required: ["section", "issue", "severity", "rationale", "requestedAction"]
+              },
+              minItems: 3,
+              maxItems: 5
+            },
+            decisionRationale: {
+              type: "array",
+              items: { type: "string" },
+              minItems: 2,
+              maxItems: 4
+            },
+            reviewerLetters: {
+              type: "array",
+              items: { type: "string" },
+              minItems: 2,
+              maxItems: 3
+            },
+            editorLetter: { type: "string" },
+            counselMemo: { type: "string" }
           },
           required: [
             "manuscriptTitle",
@@ -192,7 +287,16 @@ async function reviewUploadedPdf({ filename, base64Data }) {
             "methodologyRating",
             "recommendation",
             "apaReferenceIssues",
-            "confidenceNote"
+            "confidenceNote",
+            "reviewPersona",
+            "reviewerProfiles",
+            "researchLenses",
+            "revisionPriorities",
+            "reviewIssues",
+            "decisionRationale",
+            "reviewerLetters",
+            "editorLetter",
+            "counselMemo"
           ]
         }
       }
