@@ -1,55 +1,10 @@
-const topicLibrary = [
-  {
-    id: "topic-ai-feedback",
-    title: "AI Feedback Timing in Teacher Dashboards",
-    field: "Learning Sciences",
-    context: "teacher dashboard use in blended middle school classrooms",
-    brief:
-      "Focus on timing of AI-generated feedback, teacher decision quality, and classroom orchestration.",
-    abstract:
-      "This mock manuscript examines when AI-generated alerts should surface inside teacher dashboards during blended instruction, arguing that timing influences teacher uptake, intervention quality, and student regulation.",
-    paragraphs: [
-      "The authors report a semester-long classroom study comparing immediate, delayed, and batched AI feedback prompts inside a teacher-facing dashboard used in blended middle school instruction.",
-      "Their central claim is that moderately delayed prompts support better teacher orchestration than immediate prompts, though the manuscript only partially specifies how teacher expertise and prior dashboard familiarity were balanced across conditions.",
-      "The results section highlights gains in intervention quality and student task persistence, yet the modeling choices for nested classroom effects and timing thresholds remain underexplained.",
-      "The discussion connects the findings to orchestration load and adaptive support design, but it could more directly address whether the dashboard improved learning or simply changed teacher noticing patterns."
-    ],
-    benchmark: {
-      summary:
-        "The study raises an important instructional technology question and presents a plausible classroom intervention, but the evidence base needs clearer treatment of timing logic, classroom nesting, and teacher-level variation.",
-      major:
-        "A strong review should challenge how timing conditions were operationalized, whether dashboard familiarity confounded the treatment effect, and whether the statistical model adequately handled teacher and classroom clustering."
-    }
-  },
-  {
-    id: "topic-generative-scaffolding",
-    title: "Generative Scaffolding and Self-Regulated Learning",
-    field: "Instructional Technology",
-    context: "undergraduate online discussion and planning support",
-    brief:
-      "Examine whether generative AI scaffolds improve planning, monitoring, and reflection without weakening learner agency.",
-    abstract:
-      "This manuscript investigates whether generative scaffolds embedded in a course platform improve self-regulated learning behaviors during online discussion and assignment planning.",
-    paragraphs: [
-      "The authors compare a generative planning assistant against a static checklist in a large undergraduate course and argue that scaffolded prompting improved monitoring and revision behavior.",
-      "The intervention description is promising, but the manuscript leaves open how often students actually engaged with the scaffold and whether instructor prompting differed across sections.",
-      "Although the paper reports gains in planning quality, it does not sufficiently explain the coding scheme used to interpret self-regulation traces or how inter-rater consistency was established.",
-      "The manuscript is relevant to instructional technology, but the claims about agency preservation should be tied more carefully to the evidence presented."
-    ],
-    benchmark: {
-      summary:
-        "The intervention is relevant and timely, but the study would be stronger with fuller reporting on scaffold uptake, coding validity, and the connection between behavioral traces and agency claims.",
-      major:
-        "Benchmark feedback should push on how self-regulated learning was operationalized, whether the coding framework was trustworthy, and whether the causal claims exceed what the data support."
-    }
-  }
-];
+const topicLibrary = [];
 
 const pipelineColumns = [
-  { title: "Awaiting Assignment", count: 3, body: "Physics and policy manuscripts are waiting for reviewer matching and scope checks." },
-  { title: "Under Review", count: 2, body: "Bioethics and life sciences papers are collecting reviewer reports before synthesis." },
-  { title: "Revision Pending", count: 1, body: "One economics manuscript is waiting for the author's major revision response." },
-  { title: "Final Recommendation", count: 4, body: "Completed cases are archived as comparison material for learners and instructors." }
+  { title: "Awaiting Assignment", count: 0, body: "No active manuscripts are queued yet." },
+  { title: "Under Review", count: 0, body: "Review activity will appear here after upload and assignment." },
+  { title: "Revision Pending", count: 0, body: "Author revision requests will appear once decisions are issued." },
+  { title: "Final Recommendation", count: 0, body: "Completed editorial decisions will appear here." }
 ];
 
 const competencySeed = [
@@ -60,29 +15,15 @@ const competencySeed = [
   { label: "Objectivity", score: 83 }
 ];
 
-const cohortRows = [
-  { name: "Elena Rodriguez", field: "Neuroscience", completion: "100%", quality: "4.8 / 5.0", status: "Published" },
-  { name: "Marcus Thorne", field: "Bioethics", completion: "45%", quality: "3.2 / 5.0", status: "Under Review" },
-  { name: "Sarah Jenkins", field: "Psychology", completion: "100%", quality: "4.5 / 5.0", status: "Published" },
-  { name: "Tobias Weaver", field: "Engineering", completion: "15%", quality: "--", status: "Delayed" }
-];
+const cohortRows = [];
 
-const weaknessRows = [
-  { label: "Missing line references", score: 42 },
-  { label: "Weak methodological justification", score: 31 },
-  { label: "Overgeneralized recommendations", score: 24 },
-  { label: "Tone drift in critique sections", score: 18 }
-];
+const weaknessRows = [];
 
 const defaultReview = {
-  summary:
-    "The paper presents a useful overview of AI-supported teacher decision making, but the methods section does not yet justify the strength of its causal claims.",
-  major:
-    "The authors should clarify how timing conditions were operationalized and whether teacher familiarity with the dashboard influenced the intervention. The results section and model specification need stronger support for classroom-level variation.",
-  minor:
-    "Several presentation details could be improved, including figure labeling and a clearer explanation of the classroom context in the discussion.",
-  editor:
-    "Interesting topic and likely suitable for the journal after a stronger methods revision and tighter reporting on classroom design.",
+  summary: "",
+  major: "",
+  minor: "",
+  editor: "",
   methodology: 3,
   recommendation: "major revision"
 };
@@ -174,10 +115,10 @@ function persistAuthorReviewRequest() {
 }
 
 const state = {
-  currentTopicId: "topic-ai-feedback",
+  currentTopicId: topicLibrary[0]?.id ?? null,
   reviewerSelection: {
-    type: "topic",
-    id: "topic-ai-feedback"
+    type: "none",
+    id: null
   },
   adminManuscripts: loadAdminManuscripts(),
   unlockedAdminIds: [],
@@ -186,32 +127,23 @@ const state = {
   uploadedPdfReview: null,
   uploadReviewStatus: {
     phase: "idle",
-    source: "sample",
-    title: "Sample packet active",
-    detail: "No manuscript uploaded yet."
+    source: "none",
+    title: "No review requested",
+    detail: "Upload a manuscript to request review."
   },
   authorDraft: {
-    responseOne:
-      "We thank Reviewer 1 for highlighting the need to clarify the methodological logic. In the revision, we will expand the sampling and analysis rationale, specify how timing conditions were defined, and point readers to the updated method subsection.",
-    responseTwo:
-      "We appreciate Reviewer 2's concern and will revise the manuscript to explain implementation fidelity, dashboard familiarity, and the relationship between observed teacher action and the claims made in the discussion.",
-    coverLetter:
-      "Dear Editor, we appreciate the thoughtful reviews. The revision will strengthen the method description, clarify the analytic model, temper claims that exceed the evidence, and improve the alignment between findings and implications."
+    responseOne: "",
+    responseTwo: "",
+    coverLetter: ""
   },
   review: { ...defaultReview },
-  score: 84,
-  scoreBand: "High proficiency",
+  score: 0,
+  scoreBand: "No review yet",
   feedbackMetrics: competencySeed.map((item) => ({ ...item })),
-  strengths: [
-    "Your tone stays professional and avoids hostile reviewer language.",
-    "You separate major concerns from presentation issues clearly."
-  ],
-  missed: [
-    "You should cite the relevant figure or section directly when challenging methods.",
-    "The review could say more about statistical power and control-group design."
-  ],
+  strengths: [],
+  missed: [],
   counsel:
-    "Your review is credible and balanced, but the next step is precision. Anchor major critiques to explicit sections, figures, or statistical details so authors and editors can act on them immediately."
+    "Submit a review to generate editor coaching and see how your critique compares with the journal standard."
 };
 
 const views = Array.from(document.querySelectorAll(".view"));
@@ -243,8 +175,24 @@ function resolveViewName(viewName) {
   return validViewNames.has(viewName) ? viewName : "landing";
 }
 
+function getEmptyTopic() {
+  return {
+    id: "no-topic",
+    title: "No active topic",
+    field: "Instructional Technology",
+    context: "awaiting instructor setup",
+    brief: "Create a topic or upload a manuscript to begin the workflow.",
+    abstract: "No topic has been created yet. Use Instructor Portal to generate a topic or upload a reviewer manuscript.",
+    paragraphs: [],
+    benchmark: {
+      summary: "No benchmark is available yet because no active manuscript has been assigned.",
+      major: "Upload a manuscript or generate a topic to activate reviewer and author workflows."
+    }
+  };
+}
+
 function getCurrentTopic() {
-  return topicLibrary.find((topic) => topic.id === state.currentTopicId) ?? topicLibrary[0];
+  return topicLibrary.find((topic) => topic.id === state.currentTopicId) ?? topicLibrary[0] ?? getEmptyTopic();
 }
 
 function getSelectedAdminManuscript() {
@@ -281,6 +229,24 @@ function getCurrentReviewerContext() {
       previewHtml: isUnlocked
         ? `<p><strong>Instructor note.</strong> ${selectedAdmin.note || "Use the uploaded PDF as your primary evidence source and write a full review."}</p>`
         : `<p><strong>Locked reviewer packet.</strong> The PDF and review form unlock after the correct passcode is entered.</p>`
+    };
+  }
+
+  if (!topicLibrary.length) {
+    return {
+      type: "empty",
+      title: "No manuscript assigned",
+      field: "Editorial workflow",
+      abstract: "No topic or reviewer manuscript is active yet. Use Instructor Portal to create one.",
+      pdfUrl: "",
+      fileName: "",
+      isLocked: true,
+      benchmark: {
+        summary: "No benchmark is available yet.",
+        major: "Create a topic or upload a manuscript to activate reviewer and feedback workflows."
+      },
+      previewHtml:
+        "<p><strong>No manuscript loaded.</strong> Instructor-created topics and uploaded reviewer packets will appear here once configured.</p>"
     };
   }
 
@@ -339,94 +305,6 @@ function byteLength(text) {
 
 function countWords(text) {
   return text.trim().split(/\s+/).filter(Boolean).length;
-}
-
-function buildDemoUploadedReview(fileName) {
-  const topic = getCurrentTopic();
-  const displayName = fileName?.replace(/\.pdf$/i, "") || `${topic.title} Draft`;
-
-  return {
-    manuscriptTitle: displayName,
-    summary: `Static demo review generated for ${displayName}. This packet simulates what an AI review would return after manuscript upload.`,
-    majorComments: [
-      `The manuscript's central claim is promising, but the connection between ${topic.context} and the evidence reported is still under-justified.`,
-      "The methods and reporting logic need clearer support before the strongest implications can be accepted."
-    ],
-    minorComments: [
-      "Clarify terminology across the introduction and discussion.",
-      "Tighten table labels and reference formatting for consistency."
-    ],
-    methodologyRating: 3,
-    recommendation: "major revision",
-    apaReferenceIssues: [
-      "Check APA capitalization and journal title formatting."
-    ],
-    confidenceNote: "Static demo mode uses a local sample review rather than a live API call.",
-    reviewPersona: {
-      label: "Senior PhD Reviewer",
-      specialty: `${topic.field} scholar focused on learning design, measurement, and causal claims`,
-      stance: "Constructive, methodologically exacting, and skeptical of overclaiming."
-    },
-    reviewerProfiles: [
-      {
-        label: "Reviewer 1",
-        role: "Learning Sciences Theory & Design",
-        focus: "Conceptual framing, intervention logic, educational significance, and section-level argument clarity."
-      },
-      {
-        label: "Reviewer 2",
-        role: "EdTech Methods & Measurement",
-        focus: "Research design, validity, analysis, reporting transparency, and measure-level auditability."
-      }
-    ],
-    researchLenses: [
-      "Theoretical framing and fit with learning sciences literature",
-      "Research design, comparison logic, and intervention fidelity",
-      "Measurement validity, analytic transparency, and claim calibration",
-      "APA reporting quality and practical significance for educational settings"
-    ],
-    revisionPriorities: [
-      "Clarify the chain from theory to design decisions and outcome claims.",
-      "Show how measures, controls, and analytic choices support the manuscript's strongest conclusions.",
-      "Tighten APA reporting and make implementation details easier for a reviewer to audit."
-    ],
-    reviewIssues: [
-      {
-        section: "Introduction",
-        issue: "Theory-to-design alignment",
-        severity: "major",
-        rationale: "The introduction does not yet show how the learning theory justifies the intervention moves and expected mechanisms.",
-        requestedAction: "Revise the introduction and design rationale to make the conceptual chain explicit."
-      },
-      {
-        section: "Methods/Results",
-        issue: "Measurement and analytic transparency",
-        severity: "major",
-        rationale: "The paper does not yet make the validity of outcome measures and the analytic model easy to inspect.",
-        requestedAction: "Strengthen methods and results reporting with clearer measure definitions, model specification, and clustering logic."
-      },
-      {
-        section: "References",
-        issue: "APA and scholarly reporting",
-        severity: "minor",
-        rationale: "The article still reads like a strong draft rather than a fully publication-ready submission.",
-        requestedAction: "Clean up references, table labels, and reporting consistency in APA style."
-      }
-    ],
-    decisionRationale: [
-      "The topic is a strong fit for the journal, but the theory-to-design chain remains too implicit.",
-      "The panel is not yet persuaded that the methods and analysis sections support the strongest claims.",
-      "The manuscript needs cleaner APA reporting before it reaches publication-ready quality."
-    ],
-    reviewerLetters: [
-      `Reviewer 1 letter: Reading this as a learning sciences reviewer, I find the problem space worthwhile but the theory-to-design chain remains underarticulated. The introduction and design rationale need to show more clearly how ${topic.context} informed the intervention logic, what mechanisms of learning or participation were expected to shift, and how the design instantiated those mechanisms in practice. At present, the discussion sounds more certain than the evidence base allows, especially where practical implications are drawn before the instructional logic and comparison conditions are fully transparent.`,
-      `Reviewer 2 letter: From an educational technology methods perspective, the study is promising but not yet publication-ready. I need a sharper account of measurement validity, analytic specification, and implementation fidelity before I can trust the central claims. The revision should make it easier to inspect the methods and results sections for sample structure, classroom or instructor-level clustering, sources of possible contamination, and the extent to which outcome changes reflect meaningful learning gains rather than novelty, exposure, or uneven enactment.`
-    ],
-    editorLetter:
-      "Editor letter: Thank you for this submission. The topic is well aligned with the journal, but the current draft does not yet meet the level of theoretical precision and methodological transparency expected in educational technology or learning sciences scholarship. The panel is requesting major revision, with particular attention to theory-to-design alignment, defensible evidence claims, and cleaner scholarly reporting.",
-    counselMemo:
-      "Counsel memo: Treat this as a doctoral-level revision. Show the theory you are actually using, point to the exact design and measurement changes the reviewers asked for, and narrow any claims that the evidence cannot fully sustain."
-  };
 }
 
 function buildThoroughReviewPacket(review, topic) {
@@ -770,17 +648,17 @@ function getAuthorWorkflowState() {
   const request = state.authorReviewRequest;
   if (!request) {
     return {
-      stageKey: "sample",
-      title: "Sample flow available",
-      badge: "Sample flow",
-      deadline: "Response due in 10 days",
+      stageKey: "idle",
+      title: "Awaiting review request",
+      badge: "Awaiting review",
+      deadline: "No review queued",
       copy: "Upload a manuscript to enter the review queue and follow the editorial timeline.",
       stages: [
-        { label: "Submitted", status: "completed" },
-        { label: "Desk Check", status: "completed" },
-        { label: "Under Review", status: "completed" },
-        { label: "Reviews Returned", status: "completed" },
-        { label: "Editor Decision", status: "current" }
+        { label: "Submitted", status: "current" },
+        { label: "Desk Check", status: "upcoming" },
+        { label: "Under Review", status: "upcoming" },
+        { label: "Reviews Returned", status: "upcoming" },
+        { label: "Editor Decision", status: "upcoming" }
       ]
     };
   }
@@ -1221,21 +1099,21 @@ function renderUploadStatus() {
         ? "Review queued"
       : phase === "error"
         ? "Upload needs attention"
-        : "Sample packet";
+        : "No packet";
 
   helpText.textContent =
     isStaticDemo
-      ? "Static demo mode. The review packet is prepared immediately, but released after the wait window."
+      ? "Static preview supports layout and workflow only. Live review requires the server deployment."
       : source === "live"
       ? "Your manuscript has entered the review queue. The packet will be released after the wait window."
-      : "No upload yet. Sample packet is active.";
+      : "No manuscript has been reviewed yet.";
 }
 
 function formatUploadErrorMessage(message) {
   if (!message) {
     return {
       title: "Review failed before analysis finished",
-      detail: "The manuscript could not be reviewed. Try again or use the sample packet."
+      detail: "The manuscript could not be reviewed. Try again after checking the review service."
     };
   }
 
@@ -1243,7 +1121,7 @@ function formatUploadErrorMessage(message) {
     return {
       title: "Live AI review is not configured on this server",
       detail:
-        "The server is missing OPENAI_API_KEY. Add the key, restart the server, or use the sample packet."
+        "The server is missing OPENAI_API_KEY. Add the key and restart the server."
     };
   }
 
@@ -1252,6 +1130,13 @@ function formatUploadErrorMessage(message) {
       title: "PeerPilot could not reach the review server",
       detail:
         "The local review endpoint is unavailable. Start the Node server and try again."
+    };
+  }
+
+  if (message.includes("static preview")) {
+    return {
+      title: "Live review is unavailable in the static preview",
+      detail: "Use the server deployment for AI review."
     };
   }
 
@@ -1308,6 +1193,18 @@ function renderPipeline() {
 function renderMetrics(targetId, rows) {
   const container = document.getElementById(targetId);
   if (!container) return;
+  if (!rows.length) {
+    container.innerHTML = `
+      <article class="metric-card">
+        <div class="progress-row">
+          <strong>No data yet</strong>
+          <span>--</span>
+        </div>
+        <p class="empty-copy">Metrics will appear after activity is recorded.</p>
+      </article>
+    `;
+    return;
+  }
   container.innerHTML = rows
     .map(
       (item) => `
@@ -1325,24 +1222,29 @@ function renderMetrics(targetId, rows) {
 
 function renderManuscript() {
   const topic = getCurrentTopic();
-  const comparisonTopic = topicLibrary.find((item) => item.id !== topic.id) ?? topic;
   const reviewerContext = getCurrentReviewerContext();
+  const hasTopic = topicLibrary.length > 0;
+  const comparisonTopic = topicLibrary.find((item) => item.id !== topic.id) ?? topic;
   const sourcePill = document.getElementById("reviewer-source-pill");
   const sourceCopy = document.getElementById("reviewer-source-copy");
 
   document.getElementById("manuscript-title").textContent = reviewerContext.title;
   document.getElementById("review-page-title").textContent = reviewerContext.title;
-  document.getElementById("landing-topic-title").textContent = topic.title;
-  document.getElementById("dashboard-topic-title").textContent = topic.title;
-  document.getElementById("completed-topic-title").textContent = comparisonTopic.title;
-  document.getElementById("dashboard-topic-field").textContent = topic.field;
+  document.getElementById("landing-topic-title").textContent = hasTopic ? topic.title : "No manuscript assigned";
+  document.getElementById("dashboard-topic-title").textContent = hasTopic ? topic.title : "No manuscript assigned";
+  document.getElementById("completed-topic-title").textContent = hasTopic ? comparisonTopic.title : "No completed comparison";
+  document.getElementById("dashboard-topic-field").textContent = hasTopic ? topic.field : "Awaiting setup";
   document.getElementById("dashboard-topic-summary").textContent =
-    `Next step: review this ${topic.field.toLowerCase()} manuscript and decide whether the evidence is strong enough for revision or acceptance.`;
+    hasTopic || reviewerContext.type === "admin"
+      ? `Next step: review this ${reviewerContext.field.toLowerCase()} manuscript and decide whether the evidence is strong enough for revision or acceptance.`
+      : "Next step: create a topic or upload a reviewer manuscript in Instructor Portal.";
   document.getElementById("manuscript-abstract").textContent = reviewerContext.abstract;
   pdfFrame.src = reviewerContext.pdfUrl;
   document.getElementById("manuscript-body").innerHTML = reviewerContext.previewHtml;
-  document.getElementById("generated-manuscript-title").textContent = `${topic.title} APA PDF`;
-  document.getElementById("generated-manuscript-summary").textContent = ensureTopicAssets(topic).summary;
+  document.getElementById("generated-manuscript-title").textContent = hasTopic ? `${topic.title} APA PDF` : "No generated manuscript";
+  document.getElementById("generated-manuscript-summary").textContent = hasTopic
+    ? ensureTopicAssets(topic).summary
+    : "Generate a topic or upload a manuscript to create an APA-format review asset.";
 
   if (sourcePill && sourceCopy) {
     sourcePill.classList.remove("is-live", "is-error");
@@ -1353,12 +1255,14 @@ function renderManuscript() {
         : `Unlocked reviewer packet: ${reviewerContext.fileName}.`;
       sourcePill.classList.add(reviewerContext.isLocked ? "is-error" : "is-live");
     } else {
-      sourcePill.textContent = "Topic manuscript";
-      sourceCopy.textContent = "Review the active topic manuscript, or unlock an instructor-uploaded PDF with its passcode.";
+      sourcePill.textContent = hasTopic ? "Topic manuscript" : "No manuscript";
+      sourceCopy.textContent = hasTopic
+        ? "Review the active topic manuscript, or unlock an instructor-uploaded PDF with its passcode."
+        : "No active topic manuscript is loaded yet.";
     }
   }
 
-  setReviewFormDisabled(reviewerContext.isLocked);
+  setReviewFormDisabled(reviewerContext.isLocked || (!hasTopic && reviewerContext.type !== "admin"));
 }
 
 function renderForm() {
@@ -1378,7 +1282,7 @@ function renderForm() {
 
 function renderFeedback() {
   const reviewerContext = getCurrentReviewerContext();
-  document.getElementById("overall-score").textContent = state.score;
+  document.getElementById("overall-score").textContent = state.score || "--";
   document.getElementById("score-band").textContent = state.scoreBand;
   document.getElementById("editor-counsel-title").textContent =
     state.score >= 85
@@ -1386,15 +1290,15 @@ function renderFeedback() {
       : state.score >= 72
         ? "Strengthen the evidence trail in your critique"
         : "Start with clarity before intensity";
-  document.getElementById("feedback-summary").textContent = state.review.summary;
-  document.getElementById("feedback-major").textContent = state.review.major;
+  document.getElementById("feedback-summary").textContent = state.review.summary || "No review submitted yet.";
+  document.getElementById("feedback-major").textContent = state.review.major || "Submit a reviewer response to generate major critique feedback.";
   document.getElementById("benchmark-summary").textContent = reviewerContext.benchmark.summary;
   document.getElementById("benchmark-major").textContent = reviewerContext.benchmark.major;
   document.getElementById("dashboard-average-score").textContent = state.score;
   document.getElementById("editor-counsel-copy").textContent = state.counsel;
 
-  document.getElementById("strength-list").innerHTML = state.strengths.map((item) => `<li>${item}</li>`).join("");
-  document.getElementById("missed-list").innerHTML = state.missed.map((item) => `<li>${item}</li>`).join("");
+  document.getElementById("strength-list").innerHTML = (state.strengths.length ? state.strengths : ["No review data yet."]).map((item) => `<li>${item}</li>`).join("");
+  document.getElementById("missed-list").innerHTML = (state.missed.length ? state.missed : ["No review data yet."]).map((item) => `<li>${item}</li>`).join("");
 
   renderMetrics("metric-list", competencySeed);
   renderMetrics("feedback-metrics", state.feedbackMetrics);
@@ -1498,6 +1402,16 @@ function renderAuthorMode() {
 function renderTopicLibrary() {
   const container = document.getElementById("topic-library");
   if (!container) return;
+  if (!topicLibrary.length) {
+    container.innerHTML = `
+      <article class="simulation-card access-empty-card">
+        <span class="pill pill-soft">No topics yet</span>
+        <h4>Create a topic in Instructor Portal</h4>
+        <p>Reviewer practice topics will appear here after an instructor generates one.</p>
+      </article>
+    `;
+    return;
+  }
   container.innerHTML = topicLibrary
     .map(
       (topic) => `
@@ -1698,7 +1612,7 @@ function renderUploadedReview() {
     container.innerHTML = `
       <article class="swarm-track-card result-empty">
         <strong>No review yet</strong>
-        <span>Sample packet is active.</span>
+        <span>No author-side review packet is available.</span>
       </article>
     `;
     return;
@@ -1727,6 +1641,14 @@ function statusMarkup(status) {
 
 function renderCohortTable() {
   const tbody = document.getElementById("cohort-table");
+  if (!cohortRows.length) {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="5"><strong>No participant data yet.</strong></td>
+      </tr>
+    `;
+    return;
+  }
   tbody.innerHTML = cohortRows
     .map(
       (row) => `
@@ -2106,13 +2028,13 @@ if (resetUploadedReviewButton) {
     persistAuthorReviewRequest();
     setUploadReviewStatus({
       phase: "idle",
-      source: "sample",
-      title: "Sample packet active",
-      detail: "Sample packet restored."
+      source: "none",
+      title: "Review cleared",
+      detail: "No manuscript is currently in the review queue."
     });
     renderUploadedReview();
     renderAuthorMode();
-    showToast("Sample packet restored.");
+    showToast("Author-side review state cleared.");
   });
 }
 
@@ -2192,7 +2114,7 @@ if (topicForm) {
 
       if (isStaticDemo) {
         if (submitButton) submitButton.textContent = "Generate Topic";
-        showToast("Static demo mode: local topic generated.");
+        showToast("Static preview: local topic generated.");
       } else {
         try {
           const manuscriptData = await generateTopicViaApi({
@@ -2249,7 +2171,7 @@ if (analyzeUploadedPdfButton) {
         showToast("Choose a PDF manuscript before running AI review.");
         setUploadReviewStatus({
           phase: "error",
-          source: "sample",
+          source: "none",
           title: "No manuscript selected",
           detail: "Choose a PDF file first."
         });
@@ -2261,21 +2183,24 @@ if (analyzeUploadedPdfButton) {
       analyzeUploadedPdfButton.disabled = true;
       setUploadReviewStatus({
         phase: "loading",
-        source: isStaticDemo ? "sample" : "live",
+        source: "live",
         title: `Preparing review request for ${file.name}`,
         detail: "Submitting manuscript into the review queue."
       });
       renderAuthorMode();
 
       try {
-        const baseReview = isStaticDemo ? buildDemoUploadedReview(file.name) : await reviewPdfViaApi(file);
+        if (isStaticDemo) {
+          throw new Error("Live AI review is unavailable in the static preview.");
+        }
+        const baseReview = await reviewPdfViaApi(file);
         const review = buildThoroughReviewPacket(baseReview, getCurrentTopic());
         const availableAt = Date.now() + AUTHOR_REVIEW_WAIT_MS;
         state.authorReviewRequest = {
           manuscriptTitle: review.manuscriptTitle,
           requestedAt: Date.now(),
           availableAt,
-          source: isStaticDemo ? "sample" : "live",
+          source: "live",
           packet: review
         };
         persistAuthorReviewRequest();
@@ -2285,14 +2210,14 @@ if (analyzeUploadedPdfButton) {
         state.authorDraft.coverLetter = `Dear Editor, thank you for the detailed review of ${review.manuscriptTitle}. We are preparing a revision that addresses the major comments, strengthens the methodological explanation, and corrects the APA reference issues identified in the review.`;
         setUploadReviewStatus({
           phase: "queued",
-          source: isStaticDemo ? "sample" : "live",
+          source: "live",
           title: `Review queued for ${review.manuscriptTitle}`,
           detail: `Packet will release in ${formatRelativeEta(availableAt)}.`
         });
         renderUploadedReview();
         renderAuthorMode();
         activateView("author");
-        showToast(isStaticDemo ? "Review queued in demo mode." : "Manuscript queued for delayed review delivery.");
+        showToast("Manuscript queued for delayed review delivery.");
       } catch (error) {
         state.authorReviewRequest = null;
         state.uploadedPdfReview = null;
@@ -2300,9 +2225,9 @@ if (analyzeUploadedPdfButton) {
         const formattedError = formatUploadErrorMessage(error instanceof Error ? error.message : "");
         setUploadReviewStatus({
           phase: "error",
-          source: "sample",
+          source: "none",
           title: formattedError.title,
-          detail: `${formattedError.detail} Sample packet remains available.`
+          detail: formattedError.detail
         });
         renderUploadedReview();
         renderAuthorMode();
